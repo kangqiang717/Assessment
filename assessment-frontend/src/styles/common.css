@@ -1,0 +1,12 @@
+.toolbar-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+/* 主内容区列表卡片占满宽度，表格总宽固定为 100% */
+.el-main .el-card {
+  width: 100%;
+}

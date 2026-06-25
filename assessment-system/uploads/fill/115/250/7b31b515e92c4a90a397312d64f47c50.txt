@@ -1,0 +1,214 @@
+--------------------  MYSQL  --------------------
+
+--查询数据库所有表的表结构
+select * from (
+select t1.`TABLE_NAME` ,t2.TABLE_COMMENT,t1.`ORDINAL_POSITION`, t1.`COLUMN_NAME` ,t1.`COLUMN_COMMENT`  ,t1.`COLUMN_TYPE`,t1.`DATA_TYPE` ,t1.`CHARACTER_MAXIMUM_LENGTH` ,t1.`COLUMN_KEY`,t1.`IS_NULLABLE` ,t1.`COLUMN_DEFAULT`  from (
+SELECT     `TABLE_NAME` ,`COLUMN_NAME` ,`COLUMN_COMMENT` ,`DATA_TYPE` ,`CHARACTER_MAXIMUM_LENGTH` ,`COLUMN_TYPE` ,`COLUMN_KEY` ,`IS_NULLABLE` ,`COLUMN_DEFAULT` ,`ORDINAL_POSITION`
+FROM     information_schema.COLUMNS  WHERE     table_schema = '数据库名称' )t1  left join 
+(select `TABLE_NAME` ,`TABLE_COMMENT` FROM     information_schema.`TABLES`  where table_schema = '数据库名称')t2 on t1.TABLE_NAME=t2.TABLE_NAME)t3 order by `TABLE_NAME`,`ORDINAL_POSITION`;
+
+
+
+bv_meta_assets_data_table_detail	meta_数据表管理明细	1	id	主键	bigint(20)	bigint			YES	
+bv_meta_assets_data_table_detail	meta_数据表管理明细	2	create_at	创建时间	varchar(32)	varchar	32		YES	
+bv_meta_assets_data_table_detail	meta_数据表管理明细	3	update_at	修改时间	varchar(32)	varchar	32		YES	
+bv_meta_assets_data_table_detail	meta_数据表管理明细	4	create_by	创建的用户	int(11)	int			YES	
+bv_meta_assets_data_table_detail	meta_数据表管理明细	5	update_by	修改的用户	int(11)	int			YES	
+bv_meta_assets_data_table_detail	meta_数据表管理明细	6	is_deleted	是否删除,1删除，0未删除	tinyint(4)	tinyint			YES	
+bv_meta_assets_data_table_detail	meta_数据表管理明细	7	table_name	表名称	varchar(255)	varchar	255		YES	
+bv_meta_assets_data_table_detail	meta_数据表管理明细	8	table_name_cn	表中文名	varchar(255)	varchar	255		YES	
+bv_meta_assets_data_table_detail	meta_数据表管理明细	9	data_source_type	冗余source.data_source_type	int(11)	int			YES	
+bv_meta_assets_data_table_detail	meta_数据表管理明细	10	sub_model_id	冗余db.sub_model_id	bigint(20)	bigint			YES	
+eco_statis_data	指标-数据表	1	id		varchar(32)	varchar	32	PRI	NO	
+eco_statis_data	指标-数据表	2	area_id	区域ID	varchar(32)	varchar	32		YES	
+eco_statis_data	指标-数据表	3	in_id	指标ID	varchar(32)	varchar	32		YES	
+eco_statis_data	指标-数据表	4	source_flag	来源标记	smallint(6)	smallint			YES	
+eco_statis_data	指标-数据表	5	year	年	char(4)	char	4		YES	
+eco_statis_data	指标-数据表	6	month	月	char(3)	char	3		YES	
+eco_statis_data	指标-数据表	7	month_or_season_number	月份或季度数值(当前月份或季度)	varchar(50)	varchar	50		YES	
+
+
+--查询MYSQL版本号
+select version() from dual;
+
+--修改密码
+alter user 'root'@'localhost' identified by 'SJcpss@162534' password expire never; 
+alter user 'root'@'localhost' identified with mysql_native_password by 'SJcpss@162534'; 
+flush privileges;
+
+
+--新增账号
+CREATE USER 'rdys'@'%' IDENTIFIED BY  'rdys_YC@162534';
+--授权，只读SELECT
+GRANT SELECT ON renda.* TO 'rdys'@'%';
+--允许数据库管理工具访问
+ALTER USER 'rdys'@'%' IDENTIFIED WITH mysql_native_password BY 'rdys_YC@162534';
+--刷新
+FLUSH PRIVILEGES;
+
+
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON renda.* TO 'rdys'@'%';
+
+
+SHOW GRANTS FOR 'username'@'host';
+
+SHOW GRANTS FOR 'rdys'@'%';
+
+
+
+
+
+--------------------  postgres  --------------------
+
+--查询数据库所有表的表结构
+select B.table_name,B.obj_description as table_comment,A.attname as item_name,col_description ( A.attrelid, A.attnum ) AS item_comment,
+format_type ( A.atttypid, A.atttypmod ) AS type,A.attnotnull AS isnull  from pg_attribute AS A, 
+(select
+	oid,
+	"table_name",
+	table_catalog,
+	table_schema,
+	obj_description ( oid, 'pg_class' ) 
+FROM
+	information_schema.tables t1,
+	pg_class t2 
+WHERE
+	table_schema = 'public' 
+	AND t1."table_name" = t2.relname and table_catalog ='jmc' and table_schema ='public')B where A.attrelid=B.oid order by B.table_name;
+
+
+
+
+--------------------  ORACLE  --------------------
+--类似mysql的limit
+SELECT * FROM TABLE_NAME WHERE rownum<20 and rownum>=10;
+
+SELECT SSEX FROM STUDENT GROUP BY SSEX;
+
+SELECT  order_id,status,first_name,last_name  FROM  orders LEFT JOIN employees ON employee_id = salesman_id ORDER BY  order_date  DESC;
+
+
+
+
+
+
+--------------------  Dameng  --------------------
+--修改表注释
+comment on table ZWFW.EA_JC_STEP_BASICINFO is '办件基础信息表';
+
+--字段注释
+comment on column ZWFW.EA_JC_STEP_BASICINFO.ORGBUSNO is '唯一标识';
+
+--建表语句
+CREATE TABLE ZWFW.EA_JC_STEP_BASICINFO (
+	ORGBUSNO VARCHAR(64) NULL,
+	SYNCFLAG VARCHAR(1) NULL,
+	AGENT_TEL VARCHAR(255) NULL,
+	AGENT_NAME VARCHAR(255) NULL,
+	PROMISEETIME TIMESTAMP NULL,
+	CONTRACTOR VARCHAR(255) NULL,
+	PUSH VARCHAR(2) NULL,
+	DELETED VARCHAR(10) NULL,
+	IS_ENG_CONS VARCHAR(200) NULL,
+	CERTIFICATENO VARCHAR(200) NULL,
+	CERTIFICATENAME VARCHAR(200) NULL
+);
+
+
+alter table IND_ZWBJ."magic_backup_record"
+    add constraint magic_backup_record_pk
+        primary key ("id", "create_date");
+		
+		
+
+create table IND_ZWBJ.magic_api_file123
+(
+    file_path    varchar(512) PRIMARY KEY,
+    file_content varchar(4000)
+);
+
+https://blog.csdn.net/Shuai_Bing/article/details/136674352
+
+一、查询所有表信息
+
+获取当前用户所有表
+
+select table_name from user_tables;
+
+获取该数据库下的所有表
+
+select table_name from all_tables;
+
+获取该数据库下的所有表（包含系统表）
+
+select table_name from dba_tables;
+
+获取该数据库下某个用户的所有表（包含系统表）
+
+select table_name from dba_tables where owner='用户名';
+
+二、查询某个表的所有字段
+
+获取当前用户某个表的所有列
+
+select * from user_tab_columns where Table_Name='用户表';
+
+select * from all_tab_columns where Table_Name='用户表';
+
+select * from dba_tab_columns where Table_Name='用户表';
+
+
+三、查询表注释
+select * from user_tab_comments;
+
+select * from all_tab_comments;
+
+select * from dba_tab_comments;
+
+
+四、查询列注释
+select * from user_col_comments;
+
+select * from all_col_comments;
+
+select * from dba_col_comments;
+
+
+五、查询某个表的所有列的类型和注释
+select aa.COLUMN_NAME 列名,
+       aa.DATA_TYPE   字段类型,
+       ss.comments    描述,
+       data_length    类型长度,
+       data_precision 整数位,
+       data_scale     小数位,
+       nullable       是否非空
+from all_tab_columns aa
+         inner join all_col_comments ss on ss.COLUMN_NAME = aa.COLUMN_NAME and ss.Table_Name = aa.Table_Name
+where aa.Table_Name = '表名'
+  and aa.owner = '用户名'
+order by aa.column_id;
+
+查询当前用户下的表类型和注释
+
+select aa.OWNER 用户,
+	   aa.TABLE_NAME 表名,
+	   aa.COLUMN_NAME 列名,
+	   aa.COLUMN_ID 顺序号,
+       aa.DATA_TYPE   字段类型,
+       ss.comments    描述,
+       aa.data_length    类型长度,
+       aa.data_precision 整数位,
+       aa.data_scale     小数位,
+       aa.nullable       是否非空
+from all_tab_columns aa
+ inner join all_col_comments ss on ss.COLUMN_NAME = aa.COLUMN_NAME and ss.Table_Name = aa.Table_Name
+where aa.owner = 'OMSP_PS'
+order by aa.OWNER,aa.TABLE_NAME,aa.COLUMN_ID;
+
+
+
+
+
+
+

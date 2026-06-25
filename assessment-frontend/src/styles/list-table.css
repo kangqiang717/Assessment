@@ -1,0 +1,21 @@
+/**
+ * 列表表格布局约定
+ * - 表格总宽度固定为容器 100%（table-layout: fixed）
+ * - 主列（标题/名称等）仅设 min-width，不设 width，自动占满剩余宽度
+ * - 其余列（类型、状态、时间、操作等）使用固定 width
+ * - 调整某一固定列的 width 时，主列自动伸缩，表格总宽度不变
+ */
+.list-table.el-table {
+  width: 100%;
+}
+
+.list-table .el-table__header-wrapper table,
+.list-table .el-table__body-wrapper table {
+  width: 100% !important;
+  table-layout: fixed !important;
+}
+
+.list-table .el-table__cell .cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,24 @@
+server:
+  port: 8193
+
+spring:
+  datasource:
+    url: jdbc:mysql://10.10.10.16:13306/assessment_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: SJzt@2025
+
+assessment:
+  jwt:
+    secret: SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025
+    expiration-ms: 86400000
+
+logging:
+  level:
+    root: info
+    com.assessment: info
+  file:
+    name: /opt/assessment/logs/app.log
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl

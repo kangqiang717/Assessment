@@ -1,0 +1,26 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>考核评估系统 API</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #3584e4; min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; }
+        .card { background: #fff; border-radius: 12px; padding: 36px; max-width: 520px; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
+        h1 { color: #1c71d8; font-size: 22px; margin-bottom: 12px; }
+        p { color: #666; font-size: 14px; line-height: 1.6; }
+        a { display: block; margin: 10px 0; padding: 12px; background: #f6f5f4; border-radius: 8px; color: #1c71d8; text-decoration: none; }
+        a:hover { background: #e8f4ff; }
+        .tip { margin-top: 16px; padding: 10px; background: #e8f4ff; font-size: 13px; color: #1c71d8; border-radius: 6px; }
+        code { background: #f6f5f4; padding: 2px 6px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>考核评估系统 — API 服务</h1>
+        <p>管理端已拆分为独立前端项目 <code>assessment-frontend</code>，请通过 Vite 开发服务或 Nginx 静态站点访问。</p>
+        <a href="/swagger-ui.html">API 文档（Swagger）</a>
+        <a href="/api/health">健康检查</a>
+        <div class="tip">开发：前端 npm run dev → http://localhost:5173；后端本服务默认 :8080</div>
+    </div>
+</body>
+</html>
