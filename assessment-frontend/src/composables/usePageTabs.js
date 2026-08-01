@@ -8,7 +8,9 @@ const activeTab = ref('/dashboard')
 
 function normalizePath(path) {
   if (!path) return '/dashboard'
-  return path.startsWith('/') ? path : `/${path}`
+  // 去掉 query/hash，避免同一页产生多余标签
+  const bare = String(path).split('?')[0].split('#')[0]
+  return bare.startsWith('/') ? bare : `/${bare}`
 }
 
 function findTab(path) {
@@ -18,12 +20,20 @@ function findTab(path) {
 
 function openTab(routeLike) {
   const path = normalizePath(routeLike.path || routeLike.fullPath)
-  const title = routeLike.meta?.title || routeLike.title || '页面'
+  // 布局根路径或无页面标题时不创建「页面」标签
+  if (path === '/' || path === '') {
+    activeTab.value = '/dashboard'
+    return
+  }
+  const title = routeLike.meta?.title || routeLike.title
+  if (!title) {
+    return
+  }
   const existing = findTab(path)
   if (!existing) {
     tabs.value.push({ path, title, closable: path !== '/dashboard' })
-  } else if (routeLike.meta?.title || routeLike.title) {
-    existing.title = routeLike.meta?.title || routeLike.title
+  } else {
+    existing.title = title
   }
   activeTab.value = path
 }

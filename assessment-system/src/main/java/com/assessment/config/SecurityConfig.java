@@ -47,7 +47,7 @@ public class SecurityConfig {
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
                 .authorizeRequests()
-                .antMatchers("/api/auth/login", "/api/health", "/api/files/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                .antMatchers("/login", "/logout", "/api/auth/login", "/api/auth/config", "/api/health", "/api/files/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .antMatchers("/api/**").authenticated()
                 .anyRequest().permitAll()
                 .and()

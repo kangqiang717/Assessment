@@ -7,9 +7,16 @@
       <el-form-item label="任务编码">
         <el-input v-model="query.taskCode" clearable placeholder="请输入" style="width:160px" />
       </el-form-item>
-      <el-form-item label="考核周期">
+      <el-form-item label="评价周期">
         <el-select v-model="query.periodType" clearable placeholder="全部" style="width:140px">
           <el-option v-for="(v, k) in periodTypeMap" :key="k" :label="v" :value="k" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="评价方法">
+        <el-select v-model="query.assessCategory" clearable placeholder="全部" style="width:140px">
+          <el-option label="业务系统评价" value="REGION" />
+          <el-option label="部门评价" value="DEPT" />
+          <el-option label="岗位评价" value="POST" />
         </el-select>
       </el-form-item>
       <el-form-item label="状态">
@@ -26,8 +33,11 @@
     <ListTable v-loading="loading" :data="tableData" border stripe>
       <el-table-column prop="taskCode" label="任务编码" width="324" show-overflow-tooltip />
       <el-table-column prop="periodName" label="考核名称" min-width="140" show-overflow-tooltip />
-      <el-table-column prop="periodTypeName" label="考核周期" width="100">
+      <el-table-column prop="periodTypeName" label="评价周期" width="100">
         <template #default="{ row }">{{ row.periodTypeName || labelOf(periodTypeMap, row.periodType) }}</template>
+      </el-table-column>
+      <el-table-column prop="assessCategory" label="评价方法" width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ assessCategoryLabel(row.assessCategory) }}</template>
       </el-table-column>
       <el-table-column label="起止时间" width="200">
         <template #default="{ row }">{{ formatDateRange(row.startDate, row.endDate) }}</template>
@@ -71,7 +81,7 @@
     <el-descriptions v-if="current" :column="2" border size="small" class="desc">
       <el-descriptions-item label="任务编码">{{ current.taskCode || '-' }}</el-descriptions-item>
       <el-descriptions-item label="考核名称">{{ current.periodName || '-' }}</el-descriptions-item>
-      <el-descriptions-item label="考核周期">{{ current.periodTypeName || labelOf(periodTypeMap, current.periodType) }}</el-descriptions-item>
+      <el-descriptions-item label="评价周期">{{ current.periodTypeName || labelOf(periodTypeMap, current.periodType) }}</el-descriptions-item>
       <el-descriptions-item label="起止时间">{{ formatDateRange(current.startDate, current.endDate) }}</el-descriptions-item>
       <el-descriptions-item v-if="!isFillMode" label="考核对象">{{ current.targetName || '-' }}</el-descriptions-item>
       <el-descriptions-item v-if="!isFillMode" label="提交时间">{{ current.submittedAt || '-' }}</el-descriptions-item>
@@ -302,7 +312,11 @@ const total = ref(0)
 const page = ref(1)
 const size = ref(10)
 
-const query = reactive({ taskName: '', taskCode: '', periodType: '', fillStatus: '' })
+const query = reactive({ taskName: '', taskCode: '', periodType: '', assessCategory: '', fillStatus: '' })
+
+function assessCategoryLabel(v) {
+  return { REGION: '业务系统评价', DEPT: '部门评价', POST: '岗位评价' }[v] || v || '-'
+}
 
 const statusOptions = computed(() => {
   if (isFillMode.value) {
@@ -548,6 +562,7 @@ async function loadData() {
       taskName: query.taskName || undefined,
       taskCode: query.taskCode || undefined,
       periodType: query.periodType || undefined,
+      assessCategory: query.assessCategory || undefined,
       fillStatus: query.fillStatus || undefined
     })
     tableData.value = res.data?.records || []
@@ -561,6 +576,7 @@ function resetQuery() {
   query.taskName = ''
   query.taskCode = ''
   query.periodType = ''
+  query.assessCategory = ''
   query.fillStatus = ''
   page.value = 1
   loadData()

@@ -93,7 +93,7 @@ const dictTypeOptions = [
   { value: 'notice_type', label: '通知类型' },
   { value: 'org_type', label: '机构类型' },
   { value: 'period_type', label: '周期类型' },
-  { value: 'assess_category', label: '考核类型' },
+  { value: 'assess_category', label: '评价方法' },
   { value: 'data_source', label: '数据来源' },
   { value: 'send_status', label: '发布状态' },
   { value: 'target_type', label: '发布范围' },

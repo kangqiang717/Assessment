@@ -14,9 +14,9 @@ npm install
 npm run dev
 ```
 
-访问：http://localhost:5173
+访问：http://127.0.0.1:18081/assessment/index
 
-开发模式下 `/api` 由 Vite 代理到后端（见 `.env.development` 中 `VITE_API_PROXY_TARGET`）。
+开发模式下 `/assessment/api`、`/assessment/login` 由 Vite 代理到后端（见 `vite.config.js`）。
 
 ## 生产构建
 
@@ -25,14 +25,20 @@ npm install
 npm run build
 ```
 
-产物在 `dist/`，由 Nginx 等静态服务器托管；`/api` 需反代到后端（见 `../assessment-system/deploy/nginx-assessment.conf`）。
+产物在 `dist/`，部署路径为 **`/assessment/`**（`vite.config.js` 中 `base: '/assessment/'`）。Nginx 需反代 `/assessment/api/` 并托管静态资源，详见 `../assessment-system/deploy/nginx-assessment.conf`。
 
 ## 环境变量
 
 | 变量 | 说明 |
 |------|------|
-| `VITE_API_BASE_URL` | Axios 请求前缀，开发默认 `/api` |
-| `VITE_API_PROXY_TARGET` | 仅开发：`vite dev` 代理目标后端地址 |
+| `VITE_API_BASE_URL` | Axios 请求前缀，生产为 `/assessment/api` |
+| `VITE_API_PROXY_TARGET` | 仅开发：代理目标后端（默认 `http://localhost:8080`） |
+| `VITE_OAUTH2_ENABLED` | 是否启用统一身份认证（生产 `true`） |
+
+## 登录说明
+
+- **生产**：统一身份认证 SSO，入口 `/assessment/login`
+- **管理员应急**：`/assessment/#/admin-login`（需后端 `local-login-enabled: true`）
 
 ## 页面路由
 
@@ -40,11 +46,11 @@ npm run build
 |------|------|
 | /dashboard | 首页 |
 | /subjects | 考核主体 |
-| /indicators | 考核指标 |
-| /periods | 考核周期 |
+| /indicators | 评价指标 |
+| /periods | 评价周期 |
 | /tasks | 考核任务 |
 | /fills | 考核填报 |
 | /results | 考核结果 |
 | /notices | 通知管理 |
 
-当前为免登录模式，可直接访问各业务页面。
+业务页面需登录后访问（统一身份认证或管理员应急登录）。

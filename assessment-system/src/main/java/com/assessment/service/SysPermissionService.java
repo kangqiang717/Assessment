@@ -252,8 +252,8 @@ public class SysPermissionService {
         list.add(new MenuDef(null, "dashboard", "首页", "MENU", "/dashboard", 1));
         list.add(new MenuDef(null, "notices", "通知公告", "MENU", "/notices", 2));
         list.add(new MenuDef(null, "assess-mgmt", "考核管理", "DIR", "#", 3));
-        list.add(new MenuDef("assess-mgmt", "assess:period", "考核周期", "MENU", "/periods", 1));
-        list.add(new MenuDef("assess-mgmt", "assess:indicator", "考核指标", "MENU", "/indicators", 2));
+        list.add(new MenuDef("assess-mgmt", "assess:period", "评价周期", "MENU", "/periods", 1));
+        list.add(new MenuDef("assess-mgmt", "assess:indicator", "评价指标", "MENU", "/indicators", 2));
         list.add(new MenuDef("assess-mgmt", "assess:task", "考核任务", "MENU", "/tasks", 3));
         list.add(new MenuDef(null, "fill", "考核信息填报", "DIR", "#", 4));
         list.add(new MenuDef("fill", "fill:pending", "待填报", "MENU", "/fill/pending", 1));

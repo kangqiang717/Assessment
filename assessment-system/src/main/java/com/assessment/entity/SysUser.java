@@ -25,4 +25,8 @@ public class SysUser extends BaseEntity {
     private String deptName;
     private Integer status;
     private LocalDateTime lastLoginAt;
+    /** 统一身份认证用户 ID */
+    private String externalId;
+    /** LOCAL / OAUTH2 */
+    private String authSource;
 }

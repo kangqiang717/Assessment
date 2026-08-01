@@ -75,8 +75,9 @@ public class AssessTaskController {
     public Result<Page<AssessTaskVO>> list(
             @RequestParam(defaultValue = "1") long page,
             @RequestParam(defaultValue = "10") long size,
-            @RequestParam(required = false) String taskName) {
-        return Result.ok(assessTaskManageService.page(page, size, taskName));
+            @RequestParam(required = false) String taskName,
+            @RequestParam(required = false) String assessCategory) {
+        return Result.ok(assessTaskManageService.page(page, size, taskName, assessCategory));
     }
 
     @GetMapping("/{id}")

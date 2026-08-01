@@ -18,16 +18,12 @@
 
     <el-table-column prop="taskName" label="考核名称" min-width="160" show-overflow-tooltip />
 
-    <el-table-column prop="periodTypeName" label="考核周期" width="120" />
+    <el-table-column prop="periodTypeName" label="评价周期" width="120" />
 
-    <el-table-column label="考核对象" min-width="140">
-
+    <el-table-column label="考核对象" min-width="140" show-overflow-tooltip>
       <template #default="{ row }">
-
-        {{ row.targetUserName ? `${row.targetUserName}（${row.loginName}）` : '-' }}
-
+        {{ row.targetUserName || '-' }}
       </template>
-
     </el-table-column>
 
     <el-table-column label="起止时间" width="210">

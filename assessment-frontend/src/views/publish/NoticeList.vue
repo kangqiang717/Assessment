@@ -25,9 +25,6 @@
     </template>
     <el-table-column prop="noticeCode" label="编码" width="150" />
     <el-table-column prop="title" label="标题" min-width="180" show-overflow-tooltip />
-    <el-table-column prop="noticeType" label="类型" width="100">
-      <template #default="{ row }">{{ labelOf(noticeTypeMap, row.noticeType) }}</template>
-    </el-table-column>
     <el-table-column prop="targetType" label="发布范围" width="100">
       <template #default="{ row }">{{ labelOf(targetTypeMap, row.targetType) }}</template>
     </el-table-column>

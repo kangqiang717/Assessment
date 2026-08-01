@@ -1,6 +1,7 @@
 package com.assessment.controller;
 
 import com.assessment.common.Result;
+import com.assessment.dto.AuthConfigResponse;
 import com.assessment.dto.ChangePasswordRequest;
 import com.assessment.dto.LoginRequest;
 import com.assessment.dto.LoginResponse;
@@ -26,6 +27,11 @@ public class AuthController {
     @PostMapping("/login")
     public Result<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         return Result.ok(authService.login(request));
+    }
+
+    @GetMapping("/config")
+    public Result<AuthConfigResponse> config() {
+        return Result.ok(authService.authConfig());
     }
 
     @GetMapping("/me")

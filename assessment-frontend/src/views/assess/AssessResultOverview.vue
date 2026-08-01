@@ -10,7 +10,7 @@
 
       </el-form-item>
 
-      <el-form-item label="考核类型">
+      <el-form-item label="评价方法">
 
         <el-select v-model="query.assessCategory" clearable placeholder="全部" style="width:120px">
 
@@ -60,7 +60,7 @@
 
       </el-form-item>
 
-      <el-form-item label="考核周期">
+      <el-form-item label="评价周期">
 
         <el-select v-model="query.periodType" clearable placeholder="全部" style="width:140px">
 

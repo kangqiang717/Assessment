@@ -31,6 +31,7 @@ E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\service\D
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\AssessIndicatorL1Mapper.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\security\JwtProperties.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\entity\SysDatasource.java
+E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\oauth2\OAuth2ClientService.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\security\JwtAuthenticationFilter.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\SysRolePermissionMapper.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\dto\AssessAuditVO.java
@@ -73,6 +74,7 @@ E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\security\
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\dto\ProfileUpdateRequest.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\schedule\ScheduledTaskHandler.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\common\Result.java
+E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\oauth2\OAuth2Properties.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\entity\AssessIndicatorL2.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\dto\AssessIndicatorL2VO.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\dto\TargetTreeNode.java
@@ -91,6 +93,7 @@ E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\As
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\security\UserDetailsServiceImpl.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\util\UserOrgDisplayUtil.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\entity\AssessPeriodAttachment.java
+E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\oauth2\OAuth2TokenResponse.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\dto\ScopeOptionVO.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\service\DashboardStatsComputeService.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\config\WebMvcConfig.java
@@ -98,6 +101,8 @@ E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\Sy
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\controller\SysUserController.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\SysScheduledTaskMapper.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\util\IndicatorCodeUtil.java
+E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\oauth2\OAuth2LoginController.java
+E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\oauth2\OAuth2StateStore.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\AssessTaskMapper.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\entity\AssessTarget.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\service\AssessIndicatorService.java
@@ -116,6 +121,7 @@ E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\As
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\controller\SysRoleController.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\SysPermissionMapper.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\datasource\DbType.java
+E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\oauth2\AesUtil.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\util\DictExcelUtil.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\AssessIndicatorL2Mapper.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\service\SysUserService.java
@@ -132,8 +138,10 @@ E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\entity\As
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\service\DashboardStatsCacheService.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\service\AuthService.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\schedule\NoticeRemindTaskHandler.java
+E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\dto\AuthConfigResponse.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\AssessPeriodMapper.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\SysUserRoleMapper.java
+E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\oauth2\OAuth2UserInfo.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\util\FileStorageUtil.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\util\AssessPhaseUtil.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\controller\HealthController.java
@@ -147,6 +155,7 @@ E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\service\A
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\util\TaskTimeUtil.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\dto\AssessTaskVO.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\entity\DashboardStatsCache.java
+E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\config\RestTemplateConfig.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\controller\AssessIndicatorL2RuleController.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\SysUserMapper.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\security\LoginUser.java
@@ -175,6 +184,7 @@ E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\schedule\
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\service\AssessResultOverviewService.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\service\AssessTaskDispatchService.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\controller\AssessIndicatorL2Controller.java
+E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\oauth2\OAuth2UserSyncService.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\mapper\AssessResultMapper.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\dto\AssessFillAttachmentDTO.java
 E:\Project_Y\Assessment\assessment-system\src\main\java\com\assessment\dto\AssessPeriodAttachmentDTO.java

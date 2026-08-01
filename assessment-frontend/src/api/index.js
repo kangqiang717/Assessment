@@ -3,6 +3,7 @@ import { downloadFile } from '@/utils/download'
 
 export const authApi = {
   login: data => request.post('/auth/login', data),
+  config: () => request.get('/auth/config'),
   me: () => request.get('/auth/me'),
   updateProfile: data => request.put('/auth/profile', data),
   changePassword: data => request.put('/auth/password', data)

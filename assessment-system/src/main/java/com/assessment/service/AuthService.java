@@ -1,6 +1,7 @@
 package com.assessment.service;
 
 import com.assessment.common.BusinessException;
+import com.assessment.dto.AuthConfigResponse;
 import com.assessment.dto.ChangePasswordRequest;
 import com.assessment.dto.LoginRequest;
 import com.assessment.dto.LoginResponse;
@@ -8,6 +9,7 @@ import com.assessment.dto.ProfileUpdateRequest;
 import com.assessment.entity.SysUser;
 import com.assessment.mapper.SysUserMapper;
 import com.assessment.security.JwtUtil;
+import com.assessment.oauth2.OAuth2Properties;
 import com.assessment.security.LoginUser;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,18 +28,36 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final SysUserMapper sysUserMapper;
     private final PasswordEncoder passwordEncoder;
+    private final OAuth2Properties oauth2Properties;
 
     public AuthService(AuthenticationManager authenticationManager,
                        JwtUtil jwtUtil,
                        SysUserMapper sysUserMapper,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       OAuth2Properties oauth2Properties) {
         this.authenticationManager = authenticationManager;
         this.jwtUtil = jwtUtil;
         this.sysUserMapper = sysUserMapper;
         this.passwordEncoder = passwordEncoder;
+        this.oauth2Properties = oauth2Properties;
     }
 
     public LoginResponse login(LoginRequest request) {
+        if (oauth2Properties.isEnabled()) {
+            if (!oauth2Properties.isLocalLoginEnabled()) {
+                throw new BusinessException(403, "请使用统一身份认证登录");
+            }
+            SysUser existing = sysUserMapper.selectOne(new LambdaQueryWrapper<SysUser>()
+                    .eq(SysUser::getUsername, request.getUsername()));
+            if (existing != null) {
+                List<String> roles = sysUserMapper.selectRoleCodesByUserId(existing.getId());
+                boolean isAdmin = roles != null && roles.contains("SYSTEM_ADMIN");
+                if (!isAdmin) {
+                    throw new BusinessException(403, "请使用统一身份认证登录");
+                }
+            }
+        }
+
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
         LoginUser loginUser = (LoginUser) authentication.getPrincipal();
@@ -46,6 +66,11 @@ public class AuthService {
         user.setLastLoginAt(LocalDateTime.now());
         sysUserMapper.updateById(user);
 
+        return buildLoginResponse(loginUser);
+    }
+
+    public LoginResponse buildLoginResponse(LoginUser loginUser) {
+        SysUser user = loginUser.getUser();
         LoginResponse response = new LoginResponse();
         response.setToken(jwtUtil.generateToken(user.getId(), user.getUsername()));
         response.setUserId(user.getId());
@@ -53,6 +78,13 @@ public class AuthService {
         response.setRealName(user.getRealName());
         response.setRoles(loginUser.getRoleCodes());
         return response;
+    }
+
+    public AuthConfigResponse authConfig() {
+        AuthConfigResponse config = new AuthConfigResponse();
+        config.setOauth2Enabled(oauth2Properties.isEnabled());
+        config.setLocalLoginEnabled(oauth2Properties.isLocalLoginEnabled());
+        return config;
     }
 
     public SysUser currentUser(String username) {

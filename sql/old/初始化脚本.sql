@@ -3,7 +3,7 @@
 -- 数据库: MySQL 8.x
 -- 字符集: utf8mb4
 -- 说明: 依据 README.md 需求与 plan.md 开发计划编写
--- 默认管理员: admin / admin123 (BCrypt 加密，首次登录建议修改密码)
+-- 默认管理员: admin / Qaz@123# (BCrypt 由启动时 PasswordInitRunner 同步)
 -- =============================================================================
 
 SET NAMES utf8mb4;
@@ -28,6 +28,25 @@ DROP TABLE IF EXISTS `sys_operation_log`;
 DROP TABLE IF EXISTS `sys_permission`;
 DROP TABLE IF EXISTS `sys_role`;
 DROP TABLE IF EXISTS `sys_user`;
+DROP TABLE IF EXISTS `sys_org`;
+
+CREATE TABLE `sys_org` (
+  `id`            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `parent_id`     BIGINT       NOT NULL DEFAULT 0 COMMENT '父级机构ID，0为根',
+  `org_name`      VARCHAR(128) NOT NULL COMMENT '组织机构名称',
+  `credit_code`   VARCHAR(32)  DEFAULT NULL COMMENT '统一社会信用代码',
+  `org_type`      VARCHAR(32)  NOT NULL COMMENT '机构类型: GOV/DEPT/ENTERPRISE/OTHER',
+  `org_code`      VARCHAR(64)  NOT NULL COMMENT '机构编码(内部)',
+  `sort_order`    INT          NOT NULL DEFAULT 0 COMMENT '排序',
+  `introduction`  TEXT         DEFAULT NULL COMMENT '机构介绍',
+  `status`        TINYINT      NOT NULL DEFAULT 1 COMMENT '状态: 0停用 1启用',
+  `created_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`       TINYINT      NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_org_code` (`org_code`),
+  KEY `idx_parent_id` (`parent_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='组织机构';
 
 CREATE TABLE `sys_user` (
   `id`            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -36,7 +55,9 @@ CREATE TABLE `sys_user` (
   `real_name`     VARCHAR(64)  DEFAULT NULL COMMENT '姓名',
   `phone`         VARCHAR(20)  DEFAULT NULL COMMENT '手机号',
   `email`         VARCHAR(128) DEFAULT NULL COMMENT '邮箱',
-  `dept_name`     VARCHAR(128) DEFAULT NULL COMMENT '所属部门',
+  `org_id`        BIGINT       DEFAULT NULL COMMENT '所属组织机构ID',
+  `position`      VARCHAR(64)  DEFAULT NULL COMMENT '职位',
+  `dept_name`     VARCHAR(128) DEFAULT NULL COMMENT '所属部门(冗余展示)',
   `status`        TINYINT      NOT NULL DEFAULT 1 COMMENT '状态: 0停用 1启用',
   `last_login_at` DATETIME     DEFAULT NULL COMMENT '最后登录时间',
   `created_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -123,8 +144,15 @@ DROP TABLE IF EXISTS `assess_content_indicator`;
 DROP TABLE IF EXISTS `assess_scoring_rule`;
 DROP TABLE IF EXISTS `assess_evaluation_model`;
 DROP TABLE IF EXISTS `assess_content`;
+DROP TABLE IF EXISTS `assess_target`;
+DROP TABLE IF EXISTS `assess_indicator_l2_rule`;
+DROP TABLE IF EXISTS `assess_indicator_l2`;
+DROP TABLE IF EXISTS `assess_indicator_l1`;
 DROP TABLE IF EXISTS `assess_indicator`;
 DROP TABLE IF EXISTS `assess_subject`;
+DROP TABLE IF EXISTS `assess_period_scope`;
+DROP TABLE IF EXISTS `assess_period_attachment`;
+DROP TABLE IF EXISTS `assess_period_item`;
 DROP TABLE IF EXISTS `assess_period`;
 
 CREATE TABLE `assess_subject` (
@@ -158,6 +186,10 @@ CREATE TABLE `assess_indicator` (
   `weight`          DECIMAL(5,2)  NOT NULL DEFAULT 0.00 COMMENT '权重(0-100)',
   `formula_expr`    VARCHAR(512)  DEFAULT NULL COMMENT '计算公式表达式',
   `formula_desc`    VARCHAR(256)  DEFAULT NULL COMMENT '公式说明',
+  `datasource_id`   BIGINT        DEFAULT NULL COMMENT '数据源ID(A类)',
+  `db_catalog`      VARCHAR(128)  DEFAULT NULL COMMENT '库名/Catalog(A类)',
+  `db_schema`       VARCHAR(128)  DEFAULT NULL COMMENT 'Schema(A类,可选)',
+  `query_sql`       TEXT          DEFAULT NULL COMMENT '取数SQL(A类,仅SELECT)',
   `applicable_types` VARCHAR(128) DEFAULT NULL COMMENT '适用评价类型,逗号分隔: REGION,DEPT_SINGLE,DEPT_COMPOSITE,POST',
   `is_required`     TINYINT       NOT NULL DEFAULT 0 COMMENT '是否必选指标: 0否 1是',
   `version_no`      INT           NOT NULL DEFAULT 1 COMMENT '版本号',
@@ -168,8 +200,83 @@ CREATE TABLE `assess_indicator` (
   `deleted`         TINYINT       NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_indicator_code` (`indicator_code`),
-  KEY `idx_indicator_type` (`indicator_type`)
+  KEY `idx_indicator_type` (`indicator_type`),
+  KEY `idx_datasource_id` (`datasource_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考核指标';
+
+CREATE TABLE `assess_indicator_l1` (
+  `id`              BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `indicator_code`  VARCHAR(64)  NOT NULL COMMENT '一级指标代码',
+  `indicator_name`  VARCHAR(128) NOT NULL COMMENT '一级指标名称',
+  `terminology`     TEXT         DEFAULT NULL COMMENT '指标术语',
+  `sort_order`      INT          NOT NULL DEFAULT 0 COMMENT '排序',
+  `status`          TINYINT      NOT NULL DEFAULT 1 COMMENT '状态: 0停用 1启用',
+  `remark`          VARCHAR(512) DEFAULT NULL COMMENT '备注',
+  `created_at`      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`         TINYINT      NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_l1_indicator_code` (`indicator_code`),
+  KEY `idx_sort_order` (`sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='一级指标';
+
+CREATE TABLE `assess_target` (
+  `id`           BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `parent_id`    BIGINT       NOT NULL DEFAULT 0 COMMENT '父节点ID，0为根',
+  `target_code`  VARCHAR(64)  NOT NULL COMMENT '对象编码',
+  `target_name`  VARCHAR(128) NOT NULL COMMENT '对象名称',
+  `sort_order`   INT          NOT NULL DEFAULT 0 COMMENT '排序',
+  `status`       TINYINT      NOT NULL DEFAULT 1 COMMENT '状态: 0停用 1正常',
+  `remark`       VARCHAR(512) DEFAULT NULL COMMENT '备注',
+  `created_at`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`      TINYINT      NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_target_code` (`target_code`),
+  KEY `idx_parent_id` (`parent_id`),
+  KEY `idx_sort_order` (`sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考核对象';
+
+CREATE TABLE `assess_indicator_l2` (
+  `id`                   BIGINT         NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `l1_id`                BIGINT         NOT NULL COMMENT '一级指标ID',
+  `subject_id`           BIGINT         NOT NULL COMMENT '考核对象(主体)ID',
+  `indicator_code`       VARCHAR(64)    NOT NULL COMMENT '指标代码',
+  `version_no`           VARCHAR(32)    NOT NULL DEFAULT '1' COMMENT '指标版本',
+  `indicator_name`       VARCHAR(256)   NOT NULL COMMENT '二级指标名称',
+  `score`                DECIMAL(12,4)  NOT NULL DEFAULT 0 COMMENT '指标分值',
+  `sort_order`           INT            NOT NULL DEFAULT 0 COMMENT '排序',
+  `report_template`      VARCHAR(64)    NOT NULL COMMENT '填报模板',
+  `status`               TINYINT        NOT NULL DEFAULT 1 COMMENT '状态: 0停用 1启用',
+  `assess_criteria`      TEXT           DEFAULT NULL COMMENT '考核指标',
+  `scoring_standard`     TEXT           DEFAULT NULL COMMENT '评分标准',
+  `advanced_target_ref`  TEXT           DEFAULT NULL COMMENT '先进地区目标值参考',
+  `province_target_ref`  TEXT           DEFAULT NULL COMMENT '省市目标值参考',
+  `remark`               VARCHAR(512)   DEFAULT NULL COMMENT '备注',
+  `created_at`           DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`           DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`              TINYINT        NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_l2_code_subject_ver` (`subject_id`, `indicator_code`, `version_no`),
+  KEY `idx_l1_id` (`l1_id`),
+  KEY `idx_sort_order` (`sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='二级指标';
+
+CREATE TABLE `assess_indicator_l2_rule` (
+  `id`           BIGINT        NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `l2_id`        BIGINT        NOT NULL COMMENT '二级指标ID',
+  `rule_name`    VARCHAR(128)  NOT NULL COMMENT '规则名称',
+  `min_value`    DECIMAL(18,4) DEFAULT NULL COMMENT '区间下限(含)',
+  `max_value`    DECIMAL(18,4) DEFAULT NULL COMMENT '区间上限(含)',
+  `score`        DECIMAL(12,4) NOT NULL COMMENT '对应得分',
+  `sort_order`   INT           NOT NULL DEFAULT 0 COMMENT '排序',
+  `status`       TINYINT       NOT NULL DEFAULT 1 COMMENT '状态',
+  `created_at`   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`      TINYINT       NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_l2_id` (`l2_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='二级指标评分规则';
 
 CREATE TABLE `assess_scoring_rule` (
   `id`            BIGINT        NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -230,11 +337,16 @@ CREATE TABLE `assess_period` (
   `period_code`   VARCHAR(64)  NOT NULL COMMENT '周期编码',
   `period_name`   VARCHAR(128) NOT NULL COMMENT '周期名称',
   `period_type`   VARCHAR(16)  NOT NULL COMMENT '周期类型: WEEK/MONTH/QUARTER/HALF_YEAR/YEAR/CUSTOM/REALTIME',
+  `cycle_template_id` BIGINT    DEFAULT NULL COMMENT '周期模板ID',
   `start_date`    DATE         NOT NULL COMMENT '开始日期',
   `end_date`      DATE         NOT NULL COMMENT '结束日期',
+  `audit_start_date` DATE      DEFAULT NULL COMMENT '审核开始时间',
   `is_template`   TINYINT      NOT NULL DEFAULT 0 COMMENT '是否周期模板: 0实例 1模板',
   `status`        VARCHAR(16)  NOT NULL DEFAULT 'DRAFT' COMMENT '状态: DRAFT/ACTIVE/CLOSED',
   `remark`        VARCHAR(512) DEFAULT NULL COMMENT '备注',
+  `content_mode`  VARCHAR(16)  DEFAULT 'INDICATOR' COMMENT '内容模式',
+  `total_score`   DECIMAL(8,2) DEFAULT 100.00 COMMENT '内容总分',
+  `allow_attachment` TINYINT   NOT NULL DEFAULT 0 COMMENT '是否允许填报上传附件',
   `created_by`    BIGINT       DEFAULT NULL COMMENT '创建人',
   `created_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -244,6 +356,48 @@ CREATE TABLE `assess_period` (
   KEY `idx_period_type` (`period_type`),
   KEY `idx_date_range` (`start_date`, `end_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考核周期';
+
+CREATE TABLE `assess_period_item` (
+  `id`                BIGINT         NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `period_id`         BIGINT         NOT NULL COMMENT '考核任务ID',
+  `item_type`         VARCHAR(16)    NOT NULL COMMENT 'INDICATOR/CUSTOM',
+  `l1_id`             BIGINT         DEFAULT NULL,
+  `l2_id`             BIGINT         DEFAULT NULL,
+  `indicator_code`    VARCHAR(64)    DEFAULT NULL,
+  `indicator_name`    VARCHAR(256)   DEFAULT NULL,
+  `custom_content`    TEXT           DEFAULT NULL,
+  `scoring_standard`  TEXT           DEFAULT NULL,
+  `score_weight`      DECIMAL(8,2)   NOT NULL DEFAULT 0,
+  `sort_order`        INT            NOT NULL DEFAULT 0,
+  `created_at`        DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`        DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_period_id` (`period_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考核任务内容明细';
+
+CREATE TABLE `assess_period_attachment` (
+  `id`           BIGINT       NOT NULL AUTO_INCREMENT,
+  `period_id`    BIGINT       NOT NULL,
+  `file_name`    VARCHAR(256) NOT NULL,
+  `file_path`    VARCHAR(512) NOT NULL,
+  `file_size`    BIGINT       DEFAULT NULL,
+  `file_type`    VARCHAR(64)  DEFAULT NULL,
+  `uploaded_by`  BIGINT       DEFAULT NULL,
+  `created_at`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_period_id` (`period_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考核任务附件';
+
+CREATE TABLE `assess_period_scope` (
+  `id`         BIGINT      NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `period_id`  BIGINT      NOT NULL COMMENT '考核任务ID',
+  `scope_type` VARCHAR(16) NOT NULL COMMENT 'SUBJECT=考核主体 TARGET=考核对象',
+  `ref_id`     BIGINT      NOT NULL COMMENT '主体或对象ID',
+  `created_at` DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_period_scope` (`period_id`, `scope_type`, `ref_id`),
+  KEY `idx_period_id` (`period_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考核任务适用范围';
 
 -- =============================================================================
 -- 4. 平台数据快照 (A类指标数据来源)
@@ -473,28 +627,27 @@ CREATE TABLE `assess_custom_stat` (
 -- 7. 初始化数据 - 角色
 -- =============================================================================
 
+INSERT INTO `sys_org` (`id`, `parent_id`, `org_name`, `credit_code`, `org_type`, `org_code`, `sort_order`, `introduction`, `status`) VALUES
+(1, 0, '高新区', '91130000MA0000000X', 'GOV', 'GXQ_ROOT', 1, '承德市高新区', 1);
+
 INSERT INTO `sys_role` (`id`, `role_code`, `role_name`, `description`, `sort_order`) VALUES
-(1, 'ADMIN',       '系统管理员', '用户、角色、权限及全部基础配置', 1),
-(2, 'ASSESS_MGR',  '考核管理员', '周期、指标、主体、内容配置及结果发布', 2),
-(3, 'FILLER',      '填报人员',   '对应主体范围内的考核填报', 3),
-(4, 'AUDITOR',     '审核人员',   '考核填报审核', 4),
-(5, 'VIEWER',      '普通用户',   '查看公告、通知及授权范围内统计', 5);
+(1, 'SYSTEM_ADMIN',   '系统管理员', '系统管理、用户角色及全部基础配置', 1),
+(2, 'PLATFORM_ADMIN', '平台管理员', '平台级配置、考核与发布管理', 2),
+(3, 'DEPT_ADMIN',     '部门管理员', '本部门用户与考核业务管理', 3);
 
 -- =============================================================================
--- 8. 初始化数据 - 用户 (密码 admin123 的 BCrypt 哈希)
+-- 8. 初始化数据 - 用户 (密码 Qaz@123# 由 PasswordInitRunner 启动时同步)
 -- =============================================================================
 
-INSERT INTO `sys_user` (`id`, `username`, `password`, `real_name`, `dept_name`, `status`) VALUES
-(1, 'admin',   '$2a$10$7JB720yubVSZvUI0rEqK/.piqEKA9Skt0aQLf2EFogw2IudA2y0Ge', '系统管理员', '信息中心', 1),
-(2, 'assess',  '$2a$10$7JB720yubVSZvUI0rEqK/.piqEKA9Skt0aQLf2EFogw2IudA2y0Ge', '考核管理员', '考核办',   1),
-(3, 'filler1', '$2a$10$7JB720yubVSZvUI0rEqK/.piqEKA9Skt0aQLf2EFogw2IudA2y0Ge', '填报员甲',   '住建局',   1),
-(4, 'auditor1','$2a$10$7JB720yubVSZvUI0rEqK/.piqEKA9Skt0aQLf2EFogw2IudA2y0Ge', '审核员甲',   '考核办',   1);
+INSERT INTO `sys_user` (`id`, `username`, `password`, `real_name`, `phone`, `email`, `org_id`, `position`, `dept_name`, `status`) VALUES
+(1, 'admin',   '$2a$10$7JB720yubVSZvUI0rEqK/.piqEKA9Skt0aQLf2EFogw2IudA2y0Ge', '系统管理员', NULL, NULL, 1, '管理员', '信息中心', 1),
+(2, 'assess',  '$2a$10$7JB720yubVSZvUI0rEqK/.piqEKA9Skt0aQLf2EFogw2IudA2y0Ge', '平台管理员', NULL, NULL, 1, '管理员', '考核办',   1),
+(3, 'dept1',   '$2a$10$7JB720yubVSZvUI0rEqK/.piqEKA9Skt0aQLf2EFogw2IudA2y0Ge', '部门管理员', NULL, NULL, 1, '科长',   '住建局',   1);
 
 INSERT INTO `sys_user_role` (`user_id`, `role_id`) VALUES
 (1, 1),
 (2, 2),
-(3, 3),
-(4, 4);
+(3, 3);
 
 -- =============================================================================
 -- 9. 初始化数据 - 权限菜单
@@ -510,39 +663,61 @@ INSERT INTO `sys_permission` (`id`, `parent_id`, `perm_code`, `perm_name`, `perm
 (7,  0, 'publish',          '发布管理',   'MENU', NULL,                3),
 (8,  7, 'publish:notice',   '通知管理',   'MENU', '/publish/notice',   1),
 (9,  7, 'publish:announce', '公告管理',   'MENU', '/publish/announce', 2),
-(10, 0, 'system',           '系统管理',   'MENU', NULL,                4),
-(11, 10, 'system:user',     '用户管理',   'MENU', '/system/user',      1),
-(12, 10, 'system:role',     '角色管理',   'MENU', '/system/role',      2),
-(13, 10, 'system:perm',     '权限管理',   'MENU', '/system/perm',      3),
-(14, 10, 'system:subject',  '考核主体',   'MENU', '/system/subject',   4),
-(15, 10, 'system:indicator','考核指标',   'MENU', '/system/indicator', 5),
-(16, 10, 'system:content',  '考核内容',   'MENU', '/system/content',   6),
-(17, 10, 'system:period',   '考核周期',   'MENU', '/system/period',    7);
+(10, 0, 'system',           '系统管理',   'DIR',  NULL,                4),
+(11, 10, 'system:org',      '组织机构',   'MENU', '/system/org',       1),
+(12, 10, 'system:user',     '用户管理',   'MENU', '/system/users',     2),
+(13, 10, 'system:role',     '角色管理',   'MENU', '/system/roles',     3),
+(19, 10, 'system:menu',     '菜单管理',   'MENU', '/system/menus',     4),
+(20, 10, 'system:indicator-l1', '一级指标', 'MENU', '/indicators/l1', 5),
+(21, 10, 'system:indicator-l2', '二级指标', 'MENU', '/indicators/l2', 6),
+(22, 10, 'system:target',     '考核对象', 'MENU', '/targets',         4),
+(15, 10, 'system:subject',  '考核主体',   'MENU', '/system/subject',   5),
+(16, 10, 'system:indicator','考核指标',   'MENU', '/system/indicator', 6),
+(17, 10, 'system:content',  '考核内容',   'MENU', '/system/content',   7),
+(18, 10, 'system:period',   '考核周期',   'MENU', '/system/period',    8);
 
 -- 系统管理员拥有全部权限
 INSERT INTO `sys_role_permission` (`role_id`, `permission_id`)
 SELECT 1, `id` FROM `sys_permission`;
 
--- 考核管理员: 考核+发布+系统配置(不含用户角色权限)
+-- 平台管理员: 工作台+考核+发布+考核配置
 INSERT INTO `sys_role_permission` (`role_id`, `permission_id`) VALUES
 (2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (2, 8), (2, 9),
-(2, 14), (2, 15), (2, 16), (2, 17);
+(2, 15), (2, 16), (2, 17), (2, 18);
 
--- 填报人员
+-- 部门管理员: 工作台+填报+本部门用户查看
 INSERT INTO `sys_role_permission` (`role_id`, `permission_id`) VALUES
-(3, 1), (3, 4);
-
--- 审核人员
-INSERT INTO `sys_role_permission` (`role_id`, `permission_id`) VALUES
-(4, 1), (4, 5), (4, 6);
-
--- 普通用户
-INSERT INTO `sys_role_permission` (`role_id`, `permission_id`) VALUES
-(5, 1), (5, 6), (5, 8), (5, 9);
+(3, 1), (3, 4), (3, 12);
 
 -- =============================================================================
 -- 10. 初始化数据 - 考核指标 (必选三项 + 示例B类)
 -- =============================================================================
+
+INSERT INTO `assess_target` (`id`, `parent_id`, `target_code`, `target_name`, `sort_order`, `status`, `remark`) VALUES
+(1, 0, 'ROOT',           '考核评估系统', 0, 1, NULL),
+(2, 1, 'TARGET_SUBJECT', '考核主体',     1, 1, NULL),
+(3, 1, 'TARGET_OBJECT',  '考核对象',     2, 1, NULL),
+(4, 1, 'TARGET_PLATFORM','平台用户',     3, 1, NULL),
+(5, 3, 'TARGET_DIRECT',  '直属单位',     1, 1, NULL),
+(6, 3, 'TARGET_TOWN',    '乡镇街办',     2, 1, NULL),
+(7, 3, 'TARGET_VERTICAL','垂管单位',     3, 0, NULL),
+(8, 3, 'TARGET_SERVICE', '服务企业',     4, 0, NULL);
+
+INSERT INTO `assess_indicator_l1` (`id`, `indicator_code`, `indicator_name`, `terminology`, `sort_order`, `status`, `remark`) VALUES
+(1, '1', '开办企业111',     NULL, 100, 1, NULL),
+(2, '2', '办理建筑类许可', NULL, 200, 1, NULL),
+(3, '3', '获得电力',       NULL, 300, 1, NULL),
+(4, '4', '获得用水',       NULL, 400, 1, NULL),
+(5, '5', '获得用气',       NULL, 500, 1, NULL),
+(6, '6', '登记财产',       NULL, 600, 1, NULL),
+(7, '7', '缴纳税费',       NULL, 700, 1, NULL),
+(8, '8', '办理破产',       NULL, 800, 1, NULL),
+(9, '9', '获得信贷',       NULL, 900, 1, NULL);
+
+INSERT INTO `assess_indicator_l2` (`id`, `l1_id`, `subject_id`, `indicator_code`, `version_no`, `indicator_name`, `score`, `sort_order`, `report_template`, `status`, `assess_criteria`, `scoring_standard`, `advanced_target_ref`, `province_target_ref`, `remark`) VALUES
+(1, 1, 22, '1.1', '1', '数据需求数', 10.0000, 10100, 'PERCENT_SCORE', 1, '根据数据需求数打分', '根据数据需求数打分', '50', '50', NULL),
+(2, 1, 22, '1.2', '1', '材料提交数', 10.0000, 10200, 'PERCENT_SCORE', 1, '根据材料提交数打分', '根据材料提交数打分', NULL, NULL, NULL),
+(3, 2, 22, '2.1', '1', '办理建筑类许可流程', 5.0000, 20100, 'PERCENT_SCORE', 1, '工程建设分为四个阶段，各阶段时限达标情况综合评分', '工程建设分为四个阶段，各阶段时限达标情况综合评分', NULL, NULL, NULL);
 
 INSERT INTO `assess_indicator` (`id`, `indicator_code`, `indicator_name`, `indicator_type`, `category`, `unit`, `weight`, `formula_expr`, `formula_desc`, `applicable_types`, `is_required`, `version_no`) VALUES
 (1, 'DATA_DEMAND_COUNT',    '数据需求数',       'A', 'SHARE',    '件', 20.00, NULL, '统计周期内提出的数据需求总量', 'REGION,DEPT_SINGLE,DEPT_COMPOSITE,POST', 1, 1),
@@ -595,6 +770,7 @@ INSERT INTO `assess_subject` (`id`, `subject_code`, `subject_name`, `subject_typ
 (10, 'DEPT_ZJJ',        '住建局',         'DEPT',   0, 'DEPT',      1),
 (11, 'DEPT_GAJ',        '公安局',         'DEPT',   0, 'DEPT',      2),
 (12, 'DEPT_SWJ',        '商务局',         'DEPT',   0, 'DEPT',      3),
+(22, 'DEPT_SPJ',        '审批局',         'DEPT',   0, 'DEPT',      4),
 -- 岗位
 (20, 'POST_INS_01',     '网格巡查员张三', 'POST',   0, 'INSPECTOR', 1),
 (21, 'POST_INS_02',     '网格巡查员李四', 'POST',   0, 'INSPECTOR', 2);
@@ -614,7 +790,12 @@ INSERT INTO `assess_period` (`id`, `period_code`, `period_name`, `period_type`, 
 
 -- 示例：2026年上半年考核实例
 INSERT INTO `assess_period` (`id`, `period_code`, `period_name`, `period_type`, `start_date`, `end_date`, `is_template`, `status`, `created_by`, `remark`) VALUES
-(101, 'P2026_H1', '2026年上半年考核', 'HALF_YEAR', '2026-01-01', '2026-06-30', 0, 'ACTIVE', 2, '2026年上半年数据共享交换考核');
+(101, 'P2026_H1', '2026年上半年考核', 'HALF_YEAR', '2026-01-01', '2026-06-30', '2026-07-01', 0, 'ACTIVE', 2, '2026年上半年数据共享交换考核');
+
+INSERT INTO `assess_period` (`id`, `period_code`, `period_name`, `period_type`, `start_date`, `end_date`, `audit_start_date`, `is_template`, `status`, `remark`) VALUES
+(201, '202601', '考核评价',         'HALF_YEAR', '2023-11-01', '2099-12-31', '2024-03-05', 0, 'ACTIVE', '统计周期内各主体提报的有效数据需求总量，按提报规范性、完整性评分。'),
+(202, '202602', '处理数据需求评价', 'HALF_YEAR', '2023-11-01', '2099-12-31', '2024-03-05', 0, 'ACTIVE', '统计周期内数据需求处理完成情况。'),
+(203, '202603', '数据共享评价',       'HALF_YEAR', '2023-11-01', '2099-12-31', '2024-03-05', 0, 'ACTIVE', '数据共享交换及时性、准确性综合评价。');
 
 -- =============================================================================
 -- 15. 初始化数据 - 示例平台快照 (Mock)
@@ -678,5 +859,5 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- =============================================================================
 -- 执行完毕
 -- 表数量: 24
--- 默认账号: admin / admin123 (及其他演示账号同密码)
+-- 默认账号: admin / Qaz@123# (assess、dept1 等同密码，启动时自动同步)
 -- =============================================================================

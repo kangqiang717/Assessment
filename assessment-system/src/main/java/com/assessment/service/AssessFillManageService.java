@@ -86,7 +86,8 @@ public class AssessFillManageService {
 
     public Page<AssessFillVO> page(long page, long size, String evalType, String mode,
                                    Long periodId, String fillStatus, String listTab,
-                                   String taskName, String taskCode, String periodType) {
+                                   String taskName, String taskCode, String periodType,
+                                   String assessCategory) {
         LambdaQueryWrapper<AssessFill> qw = new LambdaQueryWrapper<AssessFill>()
                 .orderByDesc(AssessFill::getUpdatedAt);
         if (StringUtils.hasText(evalType)) {
@@ -95,7 +96,7 @@ public class AssessFillManageService {
         if (periodId != null) {
             qw.eq(AssessFill::getPeriodId, periodId);
         }
-        applyTextFilters(qw, taskName, taskCode, periodType);
+        applyTextFilters(qw, taskName, taskCode, periodType, assessCategory);
         applyModeFilter(qw, mode, fillStatus, listTab);
         Page<AssessFill> raw = assessFillMapper.selectPage(new Page<>(page, size), qw);
         Page<AssessFillVO> voPage = new Page<>(page, size, raw.getTotal());
@@ -104,9 +105,10 @@ public class AssessFillManageService {
     }
 
     private void applyTextFilters(LambdaQueryWrapper<AssessFill> qw,
-                                  String taskName, String taskCode, String periodType) {
+                                  String taskName, String taskCode, String periodType,
+                                  String assessCategory) {
         List<Long> periodIds = null;
-        if (StringUtils.hasText(taskName) || StringUtils.hasText(periodType)) {
+        if (StringUtils.hasText(taskName) || StringUtils.hasText(periodType) || StringUtils.hasText(assessCategory)) {
             LambdaQueryWrapper<AssessPeriod> pq = new LambdaQueryWrapper<AssessPeriod>()
                     .eq(AssessPeriod::getIsTemplate, 0);
             if (StringUtils.hasText(taskName)) {
@@ -114,6 +116,9 @@ public class AssessFillManageService {
             }
             if (StringUtils.hasText(periodType)) {
                 pq.eq(AssessPeriod::getPeriodType, periodType.trim());
+            }
+            if (StringUtils.hasText(assessCategory)) {
+                pq.eq(AssessPeriod::getAssessCategory, assessCategory.trim());
             }
             periodIds = assessPeriodMapper.selectList(pq).stream()
                     .map(AssessPeriod::getId).collect(Collectors.toList());
@@ -547,6 +552,7 @@ public class AssessFillManageService {
             vo.setPeriodName(period.getPeriodName());
             vo.setPeriodType(period.getPeriodType());
             vo.setPeriodTypeName(PERIOD_TYPE_NAMES.getOrDefault(period.getPeriodType(), period.getPeriodType()));
+            vo.setAssessCategory(period.getAssessCategory());
             vo.setStartDate(period.getStartDate());
             vo.setEndDate(period.getEndDate());
             vo.setDescription(period.getRemark());

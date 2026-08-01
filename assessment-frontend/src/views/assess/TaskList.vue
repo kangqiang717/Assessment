@@ -4,6 +4,13 @@
       <el-form-item label="考核名称">
         <el-input v-model="query.taskName" clearable placeholder="请输入考核名称" style="width:200px" />
       </el-form-item>
+      <el-form-item label="评价方法">
+        <el-select v-model="query.assessCategory" clearable placeholder="全部" style="width:140px">
+          <el-option label="业务系统评价" value="REGION" />
+          <el-option label="部门评价" value="DEPT" />
+          <el-option label="岗位评价" value="POST" />
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="loadData">搜索</el-button>
         <el-button @click="resetQuery">重置</el-button>
@@ -30,8 +37,11 @@
       <el-table-column type="selection" width="48" />
       <el-table-column prop="taskCode" label="考核代码" width="198" />
       <el-table-column prop="taskName" label="考核名称" min-width="140" show-overflow-tooltip />
-      <el-table-column prop="cycleTemplateName" label="考核周期" width="120" show-overflow-tooltip>
+      <el-table-column prop="cycleTemplateName" label="评价周期" width="120" show-overflow-tooltip>
         <template #default="{ row }">{{ row.cycleTemplateName || labelOf(periodTypeMap, row.periodType) }}</template>
+      </el-table-column>
+      <el-table-column prop="assessCategory" label="评价方法" width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ assessCategoryLabel(row.assessCategory) }}</template>
       </el-table-column>
       <el-table-column label="起止时间" width="210">
         <template #default="{ row }">{{ row.startDate }} —— {{ row.endDate }}</template>
@@ -97,17 +107,17 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item label="考核类型" prop="assessCategory">
+      <el-form-item label="评价方法" prop="assessCategory">
         <el-select v-model="form.assessCategory" style="width:100%">
           <el-option label="业务系统评价" value="REGION" />
           <el-option label="部门评价" value="DEPT" />
           <el-option label="岗位评价" value="POST" />
         </el-select>
       </el-form-item>
-      <el-form-item label="考核周期" prop="cycleTemplateId">
+      <el-form-item label="评价周期" prop="cycleTemplateId">
         <el-select
           v-model="form.cycleTemplateId"
-          placeholder="请选择考核周期（在「考核周期」模块中配置）"
+          placeholder="请选择评价周期（在「评价周期」模块中配置）"
           filterable
           style="width:100%"
           @change="onTemplateChange"
@@ -139,7 +149,7 @@
       <el-divider content-position="left">考核内容</el-divider>
       <el-form-item label="内容类型">
         <el-radio-group v-model="form.contentMode">
-          <el-radio label="INDICATOR">考核指标</el-radio>
+          <el-radio label="INDICATOR">评价指标</el-radio>
           <el-radio label="CUSTOM">自定义</el-radio>
         </el-radio-group>
       </el-form-item>
@@ -150,10 +160,10 @@
 
       <div v-show="form.contentMode === 'INDICATOR'" class="content-block">
         <div class="content-toolbar">
-          <el-button type="primary" size="small" @click="openIndicatorDialog">选择考核指标</el-button>
+          <el-button type="primary" size="small" @click="openIndicatorDialog">选择评价指标</el-button>
           <span class="score-sum">指标合计：{{ indicatorScoreSum }} / {{ form.totalScore }}</span>
         </div>
-        <el-table :data="indicatorItems" border size="small" class="content-table-fixed" empty-text="请点击「选择考核指标」">
+        <el-table :data="indicatorItems" border size="small" class="content-table-fixed" empty-text="请点击「选择评价指标」">
           <el-table-column prop="indicatorCode" label="指标代码" width="80" />
           <el-table-column prop="indicatorName" label="二级指标" min-width="100" show-overflow-tooltip />
           <el-table-column label="数据来源" width="80" align="center">
@@ -259,8 +269,8 @@
     <el-descriptions v-if="viewData" :column="2" border size="small">
       <el-descriptions-item label="考核代码">{{ viewData.taskCode }}</el-descriptions-item>
       <el-descriptions-item label="考核名称">{{ viewData.taskName }}</el-descriptions-item>
-      <el-descriptions-item label="考核类型">{{ assessCategoryLabel(viewData.assessCategory) }}</el-descriptions-item>
-      <el-descriptions-item label="考核周期">{{ viewData.cycleTemplateName || labelOf(periodTypeMap, viewData.periodType) }}</el-descriptions-item>
+      <el-descriptions-item label="评价方法">{{ assessCategoryLabel(viewData.assessCategory) }}</el-descriptions-item>
+      <el-descriptions-item label="评价周期">{{ viewData.cycleTemplateName || labelOf(periodTypeMap, viewData.periodType) }}</el-descriptions-item>
       <el-descriptions-item label="考核阶段">{{ viewData.assessPhaseName }}</el-descriptions-item>
       <el-descriptions-item label="运行状态">{{ viewData.statusName || labelOf(periodStatusMap, viewData.status) }}</el-descriptions-item>
       <el-descriptions-item label="起止时间" :span="2">{{ viewData.startDate }} —— {{ viewData.endDate }}</el-descriptions-item>
@@ -306,7 +316,7 @@
     </el-table>
   </el-dialog>
 
-  <el-dialog v-model="indicatorDialogVisible" title="选择考核指标" width="720px" append-to-body destroy-on-close @opened="syncIndicatorPickSelection">
+  <el-dialog v-model="indicatorDialogVisible" title="选择评价指标" width="720px" append-to-body destroy-on-close @opened="syncIndicatorPickSelection">
     <div class="tree-toolbar">
       <el-button size="small" @click="selectAllIndicators">全选二级指标</el-button>
       <el-button size="small" @click="clearIndicatorCheck">清空</el-button>
@@ -429,14 +439,14 @@ const previewColumns = ref([])
 const previewRows = ref([])
 const previewMeta = reactive({ rowCount: 0, elapsedMs: null, truncated: false })
 
-const query = reactive({ taskName: '' })
+const query = reactive({ taskName: '', assessCategory: '' })
 
 function assessCategoryLabel(v) {
   return { REGION: '业务系统评价', DEPT: '部门评价', POST: '岗位评价' }[v] || v || '-'
 }
 
 function contentModeLabel(v) {
-  return { INDICATOR: '考核指标', CUSTOM: '自定义' }[v] || v || '-'
+  return { INDICATOR: '评价指标', CUSTOM: '自定义' }[v] || v || '-'
 }
 
 function todayStr() {
@@ -465,8 +475,8 @@ const form = reactive(defaultForm())
 
 const rules = {
   taskName: [{ required: true, message: '请输入考核名称', trigger: 'blur' }],
-  assessCategory: [{ required: true, message: '请选择考核类型', trigger: 'change' }],
-  cycleTemplateId: [{ required: true, message: '请选择考核周期', trigger: 'change' }],
+  assessCategory: [{ required: true, message: '请选择评价方法', trigger: 'change' }],
+  cycleTemplateId: [{ required: true, message: '请选择评价周期', trigger: 'change' }],
   startDate: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
   endDate: [
     { required: true, message: '请选择结束时间', trigger: 'change' },
@@ -576,7 +586,8 @@ async function loadData() {
     const res = await taskApi.page({
       page: page.value,
       size: size.value,
-      taskName: query.taskName || undefined
+      taskName: query.taskName || undefined,
+      assessCategory: query.assessCategory || undefined
     })
     tableData.value = res.data?.records || []
     total.value = res.data?.total || 0
@@ -587,6 +598,7 @@ async function loadData() {
 
 function resetQuery() {
   query.taskName = ''
+  query.assessCategory = ''
   page.value = 1
   loadData()
 }

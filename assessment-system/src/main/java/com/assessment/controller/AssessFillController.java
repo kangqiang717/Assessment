@@ -29,9 +29,10 @@ public class AssessFillController {
             @RequestParam(required = false) String listTab,
             @RequestParam(required = false) String taskName,
             @RequestParam(required = false) String taskCode,
-            @RequestParam(required = false) String periodType) {
+            @RequestParam(required = false) String periodType,
+            @RequestParam(required = false) String assessCategory) {
         return Result.ok(assessFillManageService.page(page, size, evalType, mode, periodId, fillStatus, listTab,
-                taskName, taskCode, periodType));
+                taskName, taskCode, periodType, assessCategory));
     }
 
     @GetMapping("/pending-tasks")

@@ -1,13 +1,14 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { fillRoutes, auditRoutes, resultOverviewRoutes } from './assessRoutes'
 import { useUserStore } from '@/stores/user'
+import { isOAuth2Enabled, redirectToSsoLogin } from '@/utils/oauth'
 
 const routes = [
   {
-    path: '/login',
-    name: 'Login',
+    path: '/admin-login',
+    name: 'AdminLogin',
     component: () => import('@/views/Login.vue'),
-    meta: { title: '登录', public: true }
+    meta: { title: '管理员登录', public: true }
   },
   {
     path: '/',
@@ -15,8 +16,8 @@ const routes = [
     redirect: '/dashboard',
     children: [
       { path: 'dashboard', name: 'Dashboard', component: () => import('@/views/Dashboard.vue'), meta: { title: '首页' } },
-      { path: 'indicators', name: 'Indicators', component: () => import('@/views/admin/IndicatorManage.vue'), meta: { title: '考核指标' } },
-      { path: 'periods', name: 'Periods', component: () => import('@/views/admin/PeriodList.vue'), meta: { title: '考核周期' } },
+      { path: 'indicators', name: 'Indicators', component: () => import('@/views/admin/IndicatorManage.vue'), meta: { title: '评价指标' } },
+      { path: 'periods', name: 'Periods', component: () => import('@/views/admin/PeriodList.vue'), meta: { title: '评价周期' } },
       { path: 'tasks', name: 'Tasks', component: () => import('@/views/assess/TaskList.vue'), meta: { title: '考核任务' } },
       ...fillRoutes,
       ...auditRoutes,
@@ -37,14 +38,14 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHashHistory('/assessment/'),
   routes
 })
 
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
   if (to.meta.public) {
-    if (to.path === '/login' && userStore.isLoggedIn) {
+    if (to.path === '/admin-login' && userStore.isLoggedIn) {
       next('/dashboard')
     } else {
       next()
@@ -52,7 +53,12 @@ router.beforeEach((to, from, next) => {
     return
   }
   if (!userStore.isLoggedIn) {
-    next({ path: '/login', query: { redirect: to.fullPath } })
+    // 未登录访问业务页：OAuth2 开启时走 SSO；应急入口 #/admin-login 保持可访问
+    if (isOAuth2Enabled()) {
+      redirectToSsoLogin(window.location.origin + '/assessment/index')
+      return
+    }
+    next({ path: '/admin-login', query: { redirect: to.fullPath } })
   } else {
     next()
   }

@@ -84,10 +84,13 @@ public class AssessTaskManageService {
         this.assessTaskDispatchService = assessTaskDispatchService;
     }
 
-    public Page<AssessTaskVO> page(long page, long size, String taskName) {
+    public Page<AssessTaskVO> page(long page, long size, String taskName, String assessCategory) {
         LambdaQueryWrapper<AssessPeriod> qw = baseQuery();
         if (StringUtils.hasText(taskName)) {
             qw.like(AssessPeriod::getPeriodName, taskName);
+        }
+        if (StringUtils.hasText(assessCategory)) {
+            qw.eq(AssessPeriod::getAssessCategory, assessCategory.trim());
         }
         Page<AssessPeriod> raw = assessPeriodMapper.selectPage(new Page<>(page, size), qw);
         Page<AssessTaskVO> voPage = new Page<>(page, size, raw.getTotal());
@@ -128,7 +131,7 @@ public class AssessTaskManageService {
     public AssessTaskVO update(Long id, AssessTaskSaveRequest request) {
         AssessPeriod existing = getPeriod(id);
         if (existing.getIsTemplate() != null && existing.getIsTemplate() == 1) {
-            throw new BusinessException("周期模板请至「考核周期」菜单维护");
+            throw new BusinessException("周期模板请至「评价周期」菜单维护");
         }
         if (!"PENDING".equals(existing.getStatus())) {
             throw new BusinessException("已开启的考核任务不可编辑");
@@ -515,7 +518,7 @@ public class AssessTaskManageService {
             throw new BusinessException("考核名称不能为空");
         }
         if (period.getCycleTemplateId() == null && !StringUtils.hasText(period.getPeriodType())) {
-            throw new BusinessException("请选择考核周期");
+            throw new BusinessException("请选择评价周期");
         }
         if (period.getStartDate() == null || period.getEndDate() == null) {
             throw new BusinessException("开始时间与结束时间不能为空");

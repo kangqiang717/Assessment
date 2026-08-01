@@ -1,6 +1,6 @@
 # 考核评估系统 - 运行说明
 
-麒麟服务器部署详见：[deploy/DEPLOY-KYLIN.md](deploy/DEPLOY-KYLIN.md)
+麒麟服务器部署详见：[deploy/DEPLOY-KYLIN.md](deploy/DEPLOY-KYLIN.md)（含 OAuth2 / `/assessment/` 路径说明）
 
 前后端已分离：后端在本目录，前端在同级 `../assessment-frontend/`。
 
@@ -70,25 +70,30 @@ npm install
 npm run dev
 ```
 
+开发服务器监听 **127.0.0.1:18081**，与认证中心注册的 redirect_uri 一致；`/assessment/login`、`/assessment/logout`、`/assessment/api` 代理到后端 `http://localhost:8080`。
+
 ## 验证
 
 | 服务 | 地址 |
 |------|------|
-| 管理端（开发） | http://localhost:5173 |
-| API 根说明 | http://localhost:8080/ |
-| 健康检查 | http://localhost:8080/api/health |
-| 首页统计 | GET /api/dashboard/stats（随 X-Demo-Role 返回平台/部门视图） |
-| Swagger | http://localhost:8080/swagger-ui.html |
+| 管理端（开发，经 Vite） | http://127.0.0.1:18081/assessment/index |
+| OAuth 登录入口 | http://127.0.0.1:18081/assessment/login |
+| 单点登出 | http://127.0.0.1:18081/assessment/logout |
+| API 健康检查（经 Vite 代理） | http://127.0.0.1:18081/assessment/api/health |
+| 后端直连健康检查 | http://localhost:8080/assessment/api/health |
+| Swagger | http://localhost:8080/assessment/swagger-ui.html |
 
-默认账号 **admin / Qaz@123#**。登录后右上角可查看个人信息、修改密码、退出。填报/审核页内可切换「演示角色」。
+本地统一身份认证 IdP：`http://172.16.16.110:8230/zwmh/oauth2/`（client_id / secret 见 `application.yml` 中 `assessment.oauth2`）。
+
+默认账号 **admin / Qaz@123#**（`local-login-enabled: true` 时可在 `/assessment/#/admin-login` 应急登录）。登录后右上角可查看个人信息、修改密码、退出。填报/审核页内可切换「演示角色」。
 
 ## 主要接口
 
 | 模块 | 路径 |
 |------|------|
 | 考核主体 | GET /api/admin/subjects |
-| 考核指标 | GET /api/admin/indicators |
-| 考核周期 | GET /api/admin/periods |
+| 评价指标 | GET /api/admin/indicators |
+| 评价周期 | GET /api/admin/periods |
 | 考核任务 | GET /api/tasks |
 | 考核填报 | GET /api/fills |
 | 考核结果 | GET /api/results |
@@ -99,7 +104,7 @@ npm run dev
 | 角色管理 | GET /api/system/roles |
 | 菜单管理 | GET /api/system/menus/tree |
 | 数据源 | GET/POST/PUT/DELETE /api/system/datasources；类型 GET /types；测试 POST /test、/{id}/test；元数据 GET /{id}/metadata |
-| 考核指标 | CRUD /api/admin/indicators；A 类 SQL 预览 POST /api/admin/indicators/sql-preview |
+| 评价指标 | CRUD /api/admin/indicators；A 类 SQL 预览 POST /api/admin/indicators/sql-preview |
 | 考核任务 | GET/POST/PUT/DELETE /api/tasks；范围配置 GET/PUT /tasks/{id}/scope；周期模板、指标树、附件 |
 | 一级指标 | GET/POST/PUT/DELETE /api/admin/indicator-l1，导出 GET /api/admin/indicator-l1/export |
 | 二级指标 | GET/POST/PUT/DELETE /api/admin/indicator-l2，导出 GET /api/admin/indicator-l2/export；评分规则 /api/admin/indicator-l2/{id}/rules |

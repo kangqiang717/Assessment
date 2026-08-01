@@ -19,6 +19,8 @@ public class AssessFillVO {
     private String periodName;
     private String periodType;
     private String periodTypeName;
+    /** 评价方法：REGION/DEPT/POST */
+    private String assessCategory;
     private LocalDate startDate;
     private LocalDate endDate;
     private String evalType;

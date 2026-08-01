@@ -11,9 +11,9 @@
 | [design.md](design.md) | 原始业务设计 |
 | [plan.md](plan.md) | 开发计划 |
 
-本地开发：后端 `mvn package` + `java -jar`（:8080），前端 `npm run dev`（:5173）。
+本地开发：后端 `mvn package` + `java -jar`（:8080），前端 `npm run dev`（:18081，访问 `http://127.0.0.1:18081/assessment/index`）。
 
-**麒麟生产部署**（需安装软件、部署步骤、Nginx、防火墙等）：[麒麟系统部署手册.md](麒麟系统部署手册.md) → [deploy/DEPLOY-KYLIN.md](assessment-system/deploy/DEPLOY-KYLIN.md)。
+**麒麟生产部署**（需安装软件、部署步骤、Nginx、OAuth2 等）：[Kirin_RUN.md](Kirin_RUN.md)（索引）→ [deploy/DEPLOY-KYLIN.md](assessment-system/deploy/DEPLOY-KYLIN.md)（完整手册）→ [deploy/OAUTH2-INTEGRATION.md](assessment-system/deploy/OAUTH2-INTEGRATION.md)（统一身份认证）。
 
 ---
 

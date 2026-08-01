@@ -1,5 +1,5 @@
 <template>
-  <CrudPage ref="pageRef" title="考核周期" :fetch-api="periodApi.page" :query="query" :query-defaults="queryDefaults">
+  <CrudPage ref="pageRef" title="评价周期" :fetch-api="periodApi.page" :query="query" :query-defaults="queryDefaults">
     <template #toolbar>
       <el-button type="primary" @click="openDialog()">新建</el-button>
     </template>
@@ -38,7 +38,7 @@
     </el-table-column>
   </CrudPage>
 
-  <el-dialog v-model="dialogVisible" :title="form.id ? '编辑考核周期' : '新增考核周期'" width="780px" destroy-on-close>
+  <el-dialog v-model="dialogVisible" :title="form.id ? '编辑评价周期' : '新增评价周期'" width="780px" destroy-on-close>
     <el-form ref="formRef" :model="form" :rules="rules" label-width="110px">
       <el-form-item v-if="form.id" label="周期编码">
         <el-input v-model="form.periodCode" disabled />
@@ -157,7 +157,7 @@ async function handleSave() {
 }
 
 async function handleDelete(row) {
-  await ElMessageBox.confirm(`确认删除考核周期「${row.periodName}」？`, '警告', { type: 'warning' })
+  await ElMessageBox.confirm(`确认删除评价周期「${row.periodName}」？`, '警告', { type: 'warning' })
   await periodApi.remove(row.id)
   ElMessage.success('删除成功')
   pageRef.value?.load()

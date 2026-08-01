@@ -70,18 +70,6 @@
 
 
 
-      <el-table-column prop="noticeType" label="类型" width="120">
-
-
-
-        <template #default="{ row }">{{ labelOf(noticeTypeMap, row.noticeType) }}</template>
-
-
-
-      </el-table-column>
-
-
-
       <el-table-column prop="sentAt" label="发布时间" width="180" />
 
 
@@ -155,10 +143,6 @@ import ListTable from '@/components/ListTable.vue'
 
 
 import { noticeApi } from '@/api'
-
-
-
-import { noticeTypeMap, labelOf } from '@/utils/dict'
 
 
 

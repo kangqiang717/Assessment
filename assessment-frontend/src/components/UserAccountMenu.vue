@@ -59,14 +59,13 @@
 
 <script setup>
 import { ref, reactive, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { isOAuth2Enabled, redirectToSsoLogout } from '@/utils/oauth'
 import { ElMessage } from 'element-plus'
 import { User, ArrowDown } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
 import { authApi } from '@/api'
 import { phoneRule, emailRule } from '@/utils/validators'
 
-const router = useRouter()
 const userStore = useUserStore()
 const profileVisible = ref(false)
 const pwdVisible = ref(false)
@@ -162,7 +161,11 @@ async function savePassword() {
 
 function handleLogout() {
   userStore.logout()
-  router.push('/login')
+  if (isOAuth2Enabled()) {
+    redirectToSsoLogout()
+  } else {
+    window.location.hash = '#/admin-login'
+  }
 }
 </script>
 

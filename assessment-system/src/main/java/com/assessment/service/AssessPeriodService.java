@@ -23,7 +23,7 @@ public class AssessPeriodService {
     public AssessPeriod getById(Long id) {
         AssessPeriod period = assessPeriodMapper.selectById(id);
         if (period == null) {
-            throw new BusinessException("考核周期不存在");
+            throw new BusinessException("评价周期不存在");
         }
         return period;
     }

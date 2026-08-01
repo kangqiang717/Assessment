@@ -1,5 +1,5 @@
 <template>
-  <CrudPage ref="pageRef" title="考核指标" :fetch-api="indicatorApi.page" :query="query" :query-defaults="queryDefaults">
+  <CrudPage ref="pageRef" title="评价指标" :fetch-api="indicatorApi.page" :query="query" :query-defaults="queryDefaults">
     <template #toolbar>
       <el-button type="primary" @click="openDialog()">新建</el-button>
     </template>
@@ -47,7 +47,7 @@
     </el-table-column>
   </CrudPage>
 
-  <el-dialog v-model="dialogVisible" :title="form.id ? '编辑考核指标' : '新建考核指标'" width="760px" destroy-on-close @open="onDialogOpen">
+  <el-dialog v-model="dialogVisible" :title="form.id ? '编辑评价指标' : '新建评价指标'" width="760px" destroy-on-close @open="onDialogOpen">
     <el-form ref="formRef" :model="form" :rules="rules" label-width="110px">
       <el-row :gutter="12">
         <el-col :span="12">

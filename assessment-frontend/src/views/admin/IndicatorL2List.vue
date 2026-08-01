@@ -38,7 +38,7 @@
       <el-table-column prop="indicatorCode" label="指标代码" width="100" />
       <el-table-column prop="l1IndicatorName" label="一级指标" width="140" show-overflow-tooltip />
       <el-table-column prop="indicatorName" label="二级指标" width="140" show-overflow-tooltip />
-      <el-table-column prop="assessCriteria" label="考核指标" min-width="220" show-overflow-tooltip />
+      <el-table-column prop="assessCriteria" label="评价指标" min-width="220" show-overflow-tooltip />
       <el-table-column prop="score" label="指标分值" width="100" align="center" />
       <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
@@ -147,7 +147,7 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item label="考核指标">
+      <el-form-item label="评价指标">
         <el-input v-model="form.assessCriteria" type="textarea" :rows="3" maxlength="4000" show-word-limit />
       </el-form-item>
       <el-form-item label="评分标准">

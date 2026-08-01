@@ -1,7 +1,7 @@
 server:
   port: 8080
   servlet:
-    context-path: /
+    context-path: /assessment
 
 spring:
   application:
@@ -38,6 +38,21 @@ assessment:
   jwt:
     secret: assessment-system-jwt-secret-key-2026-demo
     expiration-ms: 86400000
+  oauth2:
+    enabled: true
+    client-id: cpHBsWiCNp
+    client-secret: VdpCWUmTrVAMuxME1Xdh
+    scope: super
+    is-encrypted: 0
+    default-role-code: ASSESS_USER
+    local-login-enabled: true
+    authorization-uri: http://172.16.16.110:8230/zwmh/oauth2/authorize?client_id={0}&response_type=code&scope=super&status={1}&goto={2}&redirect_uri={3}
+    access-token-uri: http://172.16.16.110:8230/zwmh/oauth2/token?client_id={1}&client_secret={2}&grant_type=authorization_code&code={3}&redirect_uri={4}
+    logout-uri: http://172.16.16.110:8230/zwmh/oauth2/logout?client_id={0}&goto={1}
+    user-info-uri: http://172.16.16.110:8230/zwmh/oauth2/users/getInfo?access_token={0}&isEncrypted={1}
+    callback-url: http://127.0.0.1:18081/assessment/login
+    frontend-index-url: http://127.0.0.1:18081/assessment/index
+    frontend-login-url: http://127.0.0.1:18081/assessment/login
 
 springdoc:
   api-docs:

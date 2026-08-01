@@ -8,19 +8,19 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [vue()],
-    base: '/',
+    base: '/assessment/',
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src')
       }
     },
     server: {
-      port: 5173,
+      host: '127.0.0.1',
+      port: 18081,
       proxy: {
-        '/api': {
-          target: apiTarget,
-          changeOrigin: true
-        }
+        '/assessment/login': { target: apiTarget, changeOrigin: true },
+        '/assessment/logout': { target: apiTarget, changeOrigin: true },
+        '/assessment/api': { target: apiTarget, changeOrigin: true }
       }
     },
     build: {

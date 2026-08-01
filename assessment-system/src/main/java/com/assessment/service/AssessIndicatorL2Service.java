@@ -26,7 +26,7 @@ public class AssessIndicatorL2Service {
 
     private static final String[] EXPORT_HEADERS = {
             "指标代码", "一级指标", "二级指标", "考核对象", "指标版本", "指标分值",
-            "填报模板", "状态", "考核指标", "评分标准", "排序", "备注"
+            "填报模板", "状态", "评价指标", "评分标准", "排序", "备注"
     };
 
     private static final Map<String, String> TEMPLATE_NAMES = new HashMap<String, String>();

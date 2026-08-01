@@ -3,6 +3,8 @@
 
 server:
   port: 8193
+  servlet:
+    context-path: /assessment
 
 spring:
   datasource:
@@ -15,6 +17,23 @@ assessment:
   jwt:
     secret: YOUR_JWT_SECRET_AT_LEAST_32_CHARS
     expiration-ms: 86400000
+  oauth2:
+    enabled: true
+    client-id: Z5zJgJcdPz
+    client-secret: hj0HXDzFNs7dJO9prACj
+    scope: super
+    is-encrypted: 0
+    default-role-code: ASSESS_USER
+    local-login-enabled: true
+    authorization-uri: http://10.10.10.59:8230/zwmh/oauth2/authorize?client_id={0}&response_type=code&scope=super&status={1}&goto={2}&redirect_uri={3}
+    access-token-uri: http://10.10.10.59:8230/zwmh/oauth2/token?client_id={1}&client_secret={2}&grant_type=authorization_code&code={3}&redirect_uri={4}
+    logout-uri: http://10.216.131.100:8230/zwmh/oauth2/logout?client_id={0}&goto={1}
+    user-info-uri: http://10.10.10.59:8230/zwmh/oauth2/users/getInfo?access_token={0}&isEncrypted={1}
+    callback-url: http://10.216.131.100:18081/assessment/login
+    frontend-index-url: http://10.216.131.100:18081/assessment/
+    frontend-login-url: http://10.216.131.100:18081/assessment/login
+    # 退出后回到统一身份认证登录页（须带 client_id，否则 IdP 常跳到门户空白首页）
+    logout-goto-url: http://10.216.131.100:8230/zwmh/oauth2/login?client_id=Z5zJgJcdPz
 
 logging:
   level:

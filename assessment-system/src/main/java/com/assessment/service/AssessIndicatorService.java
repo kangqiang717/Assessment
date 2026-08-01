@@ -40,7 +40,7 @@ public class AssessIndicatorService {
     public AssessIndicator getById(Long id) {
         AssessIndicator item = assessIndicatorMapper.selectById(id);
         if (item == null) {
-            throw new BusinessException("考核指标不存在");
+            throw new BusinessException("评价指标不存在");
         }
         return item;
     }
@@ -54,7 +54,7 @@ public class AssessIndicatorService {
 
     public AssessIndicator update(Long id, AssessIndicator indicator) {
         if (assessIndicatorMapper.selectById(id) == null) {
-            throw new BusinessException("考核指标不存在");
+            throw new BusinessException("评价指标不存在");
         }
         validate(indicator, id);
         indicator.setId(id);
@@ -65,7 +65,7 @@ public class AssessIndicatorService {
 
     public void delete(Long id) {
         if (assessIndicatorMapper.selectById(id) == null) {
-            throw new BusinessException("考核指标不存在");
+            throw new BusinessException("评价指标不存在");
         }
         assessIndicatorMapper.deleteById(id);
     }
