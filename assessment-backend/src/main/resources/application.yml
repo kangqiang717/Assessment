@@ -1,0 +1,47 @@
+# 公共配置（dev / prod 共用）；环境差异见 application-dev.yml / application-prod.yml
+server:
+  servlet:
+    context-path: /assessment
+
+spring:
+  application:
+    name: assessment-backend
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.assessment.entity
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+assessment:
+  jwt:
+    expiration-ms: 86400000
+  portal-sso:
+    enabled: true
+    # 须与统一门户 app.portal-sso.secret 默认值一致（生产可用 PORTAL_SSO_SECRET 覆盖）
+    secret: ${PORTAL_SSO_SECRET:chengde-portal-assessment-sso-shared-secret-2026}
+    ticket-ttl-seconds: 60
+    default-role-code: ASSESS_USER
+    admin-role-code: PLATFORM_ADMIN
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html

@@ -20,6 +20,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/assessment/login': { target: apiTarget, changeOrigin: true },
         '/assessment/logout': { target: apiTarget, changeOrigin: true },
+        '/assessment/sso': { target: apiTarget, changeOrigin: true },
         '/assessment/api': { target: apiTarget, changeOrigin: true }
       }
     },

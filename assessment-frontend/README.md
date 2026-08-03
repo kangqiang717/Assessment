@@ -1,4 +1,4 @@
-# 考核评估系统 - 前端
+﻿# 考核评估系统 - 前端
 
 Vue 3 + Vite + Element Plus + Pinia + Vue Router（Hash 模式）
 
@@ -25,7 +25,7 @@ npm install
 npm run build
 ```
 
-产物在 `dist/`，部署路径为 **`/assessment/`**（`vite.config.js` 中 `base: '/assessment/'`）。Nginx 需反代 `/assessment/api/` 并托管静态资源，详见 `../assessment-system/deploy/nginx-assessment.conf`。
+产物在 `dist/`，部署路径为 **`/assessment/`**（`vite.config.js` 中 `base: '/assessment/'`）。Nginx 需反代 `/assessment/api/` 并托管静态资源，详见 `../assessment-backend/deploy/nginx-assessment.conf`。
 
 ## 环境变量
 

@@ -1,7 +1,7 @@
-# 考核评估系统 — 麒麟系统部署手册（索引）
+﻿# 考核评估系统 — 麒麟系统部署手册（索引）
 
-> 完整步骤见 [assessment-system/deploy/DEPLOY-KYLIN.md](assessment-system/deploy/DEPLOY-KYLIN.md)。  
-> 统一身份认证（OAuth2）专项说明见 [assessment-system/deploy/OAUTH2-INTEGRATION.md](assessment-system/deploy/OAUTH2-INTEGRATION.md)。  
+> 完整步骤见 [assessment-backend/deploy/DEPLOY-KYLIN.md](assessment-backend/deploy/DEPLOY-KYLIN.md)。  
+> 统一身份认证（OAuth2）专项说明见 [assessment-backend/deploy/OAUTH2-INTEGRATION.md](assessment-backend/deploy/OAUTH2-INTEGRATION.md)。  
 > 现网：内网 **10.10.10.11:18081**，政务外网 **10.216.131.100:18081**（端口映射）。
 
 ---
@@ -42,13 +42,13 @@
 | **后端生产配置** | `/opt/assessment/config/application-prod.yml` | `context-path: /assessment`、数据库、JWT、**OAuth2**（client-id/secret、callback-url、IdP 地址） |
 | **防火墙** | `firewalld` | 放行 **18081/tcp** |
 
-模板：[nginx-assessment.conf](assessment-system/deploy/nginx-assessment.conf)、[application-prod.yml.example](assessment-system/deploy/application-prod.yml.example)
+模板：[nginx-assessment.conf](assessment-backend/deploy/nginx-assessment.conf)、[application-prod.yml.example](assessment-backend/deploy/application-prod.yml.example)
 
 ### 2.2 Windows 开发机（打包前）
 
 | 配置文件 | 路径 | 修改项 |
 |----------|------|--------|
-| **后端生产配置** | `assessment-system/application-prod.yml` | 与服务器一致 |
+| **后端生产配置** | `assessment-backend/env/prod/config/application-prod.yml` | 与服务器一致 |
 | **前端生产环境变量** | `assessment-frontend/.env.production` | `VITE_API_BASE_URL=/assessment/api` |
 | **前端构建** | `assessment-frontend/vite.config.js` | 已设 `base: '/assessment/'` |
 
@@ -64,7 +64,7 @@ mysql -h 10.10.10.16 -P 13306 -u root -p assessment_db < sql/oauth2_migration.sq
 
 ### 3.1 Nginx（摘要）
 
-完整配置见 [nginx-assessment.conf](assessment-system/deploy/nginx-assessment.conf)，核心结构：
+完整配置见 [nginx-assessment.conf](assessment-backend/deploy/nginx-assessment.conf)，核心结构：
 
 ```nginx
 location = /assessment/login {
@@ -116,7 +116,7 @@ VITE_OAUTH2_ENABLED=true
 
 | 步骤 | 位置 | 操作 |
 |------|------|------|
-| 1 | Windows | 修改 `application-prod.yml` → 打包后端 |
+| 1 | Windows | 修改 `env/prod/config/application-prod.yml` → `deploy/package.bat` 打包 |
 | 2 | Windows | `npm run build` 生成 `dist` |
 | 3 | 麒麟 | 安装 JDK 8、Nginx；上传 JAR、config、dist |
 | 4 | 麒麟 | 执行 `初始化脚本.sql` + **`oauth2_migration.sql`** |
@@ -132,12 +132,12 @@ VITE_OAUTH2_ENABLED=true
 
 | 内容 | 路径 |
 |------|------|
-| 完整麒麟部署步骤 | [assessment-system/deploy/DEPLOY-KYLIN.md](assessment-system/deploy/DEPLOY-KYLIN.md) |
-| OAuth2 部署说明 | [assessment-system/deploy/OAUTH2-INTEGRATION.md](assessment-system/deploy/OAUTH2-INTEGRATION.md) |
-| Nginx 模板 | [assessment-system/deploy/nginx-assessment.conf](assessment-system/deploy/nginx-assessment.conf) |
-| 生产配置模板 | [assessment-system/deploy/application-prod.yml.example](assessment-system/deploy/application-prod.yml.example) |
+| 完整麒麟部署步骤 | [assessment-backend/deploy/DEPLOY-KYLIN.md](assessment-backend/deploy/DEPLOY-KYLIN.md) |
+| OAuth2 部署说明 | [assessment-backend/deploy/OAUTH2-INTEGRATION.md](assessment-backend/deploy/OAUTH2-INTEGRATION.md) |
+| Nginx 模板 | [assessment-backend/deploy/nginx-assessment.conf](assessment-backend/deploy/nginx-assessment.conf) |
+| 生产配置模板 | [assessment-backend/deploy/application-prod.yml.example](assessment-backend/deploy/application-prod.yml.example) |
 | OAuth2 SQL | [sql/oauth2_migration.sql](sql/oauth2_migration.sql) |
-| Windows 打后端包 | [assessment-system/deploy/package.bat](assessment-system/deploy/package.bat) |
+| Windows 打后端包 | [assessment-backend/deploy/package.bat](assessment-backend/deploy/package.bat) |
 
 ---
 

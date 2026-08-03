@@ -1,0 +1,41 @@
+# 生产环境 classpath 默认配置；服务器外置配置优先：env/prod/config/application-prod.yml
+server:
+  port: 8193
+
+spring:
+  datasource:
+    url: jdbc:mysql://10.10.10.16:13306/assessment_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: SJzt@2025
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+
+assessment:
+  upload-dir: /opt/assessment/uploads
+  jwt:
+    secret: SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025
+  oauth2:
+    enabled: true
+    client-id: Z5zJgJcdPz
+    client-secret: hj0HXDzFNs7dJO9prACj
+    scope: super
+    is-encrypted: 0
+    default-role-code: ASSESS_USER
+    local-login-enabled: true
+    authorization-uri: http://10.10.10.59:8230/zwmh/oauth2/authorize?client_id={0}&response_type=code&scope=super&status={1}&goto={2}&redirect_uri={3}
+    access-token-uri: http://10.10.10.59:8230/zwmh/oauth2/token?client_id={1}&client_secret={2}&grant_type=authorization_code&code={3}&redirect_uri={4}
+    logout-uri: http://10.216.131.100:8230/zwmh/oauth2/logout?client_id={0}&goto={1}
+    user-info-uri: http://10.10.10.59:8230/zwmh/oauth2/users/getInfo?access_token={0}&isEncrypted={1}
+    callback-url: http://10.216.131.100:18081/assessment/login
+    frontend-index-url: http://10.216.131.100:18081/assessment/
+    frontend-login-url: http://10.216.131.100:18081/assessment/login
+    logout-goto-url: http://10.216.131.100:8230/zwmh/oauth2/login?client_id=Z5zJgJcdPz
+
+logging:
+  level:
+    root: info
+    com.assessment: info
+  file:
+    name: /data/assessment/logs/app.log

@@ -1,4 +1,4 @@
-# 考核评估系统 — 开发计划
+﻿# 考核评估系统 — 开发计划
 
 ## 1. 技术选型
 
@@ -21,7 +21,7 @@
 
 ```
 考核评估系统_DEMO/
-├── assessment-system/      # 后端 API（Java 8 + Spring Boot 2.7）
+├── assessment-backend/      # 后端 API（Java 8 + Spring Boot 2.7）
 ├── assessment-frontend/    # 前端（Vue 3 + Vite + Element Plus）
 ├── 初始化脚本.sql
 ├── design.md
@@ -31,7 +31,7 @@
 
 - **后端**：单模块 Maven，`com.assessment` 包划分 controller / service / mapper
 - **前端**：独立构建 `dist/`，开发时 Vite 代理 `/api` 至后端
-- **生产**：Nginx 托管静态资源，反代 `/api` 至后端端口（见 `assessment-system/deploy/nginx-assessment.conf`）
+- **生产**：Nginx 托管静态资源，反代 `/api` 至后端端口（见 `assessment-backend/deploy/nginx-assessment.conf`）
 
 ---
 

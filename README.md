@@ -1,19 +1,21 @@
-# 考核评估系统 — 需求文档
+﻿# 考核评估系统 — 需求文档
 
 ## 0. 工程与运行（DEMO 实现）
 
 | 目录 | 说明 |
 |------|------|
-| [assessment-system/](assessment-system/) | Spring Boot REST API，见 [RUN.md](assessment-system/RUN.md) |
+| [assessment-backend/](assessment-backend/) | Spring Boot REST API，见 [RUN.md](assessment-backend/RUN.md) |
 | [assessment-frontend/](assessment-frontend/) | Vue 3 管理端，见 [README](assessment-frontend/README.md) |
 | [初始化脚本.sql](初始化脚本.sql) | 数据库 DDL 与初始数据 |
 | [系统管理-增量脚本.sql](系统管理-增量脚本.sql) | 已有库升级：组织机构表与用户扩展字段 |
 | [design.md](design.md) | 原始业务设计 |
 | [plan.md](plan.md) | 开发计划 |
 
-本地开发：后端 `mvn package` + `java -jar`（:8080），前端 `npm run dev`（:18081，访问 `http://127.0.0.1:18081/assessment/index`）。
+本地开发：后端 `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"`（:8080），前端 `npm run dev`（:18081，访问 `http://127.0.0.1:18081/assessment/index`）。
 
-**麒麟生产部署**（需安装软件、部署步骤、Nginx、OAuth2 等）：[Kirin_RUN.md](Kirin_RUN.md)（索引）→ [deploy/DEPLOY-KYLIN.md](assessment-system/deploy/DEPLOY-KYLIN.md)（完整手册）→ [deploy/OAUTH2-INTEGRATION.md](assessment-system/deploy/OAUTH2-INTEGRATION.md)（统一身份认证）。
+**统一门户票据 SSO**：`GET /assessment/sso/portal?ticket=...&redirect=...` 验门户签发的短期票并换本系统 JWT。密钥 `assessment.portal-sso.secret` 须与门户 `app.portal-sso.secret` 一致（默认已对齐，可用 `PORTAL_SSO_SECRET` 覆盖）。
+
+**麒麟生产部署**（需安装软件、部署步骤、Nginx、OAuth2 等）：[Kirin_RUN.md](Kirin_RUN.md)（索引）→ [deploy/DEPLOY-KYLIN.md](assessment-backend/deploy/DEPLOY-KYLIN.md)（完整手册）→ [deploy/OAUTH2-INTEGRATION.md](assessment-backend/deploy/OAUTH2-INTEGRATION.md)（统一身份认证）。
 
 ---
 
