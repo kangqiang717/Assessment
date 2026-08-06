@@ -16,9 +16,10 @@ assessment:
   jwt:
     secret: SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025
     expiration-ms: 86400000
+  # 与统一门户 app.portal-sso.secret 一致（生产写死，无需再配环境变量）
   portal-sso:
     enabled: true
-    secret: ${PORTAL_SSO_SECRET:chengde-portal-assessment-sso-shared-secret-2026}
+    secret: chengde-portal-assessment-sso-shared-secret-2026
     ticket-ttl-seconds: 60
     default-role-code: ASSESS_USER
     admin-role-code: PLATFORM_ADMIN

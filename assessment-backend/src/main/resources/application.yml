@@ -34,8 +34,8 @@ assessment:
     expiration-ms: 86400000
   portal-sso:
     enabled: true
-    # 须与统一门户 app.portal-sso.secret 默认值一致（生产可用 PORTAL_SSO_SECRET 覆盖）
-    secret: ${PORTAL_SSO_SECRET:chengde-portal-assessment-sso-shared-secret-2026}
+    # 须与统一门户 app.portal-sso.secret 一致
+    secret: chengde-portal-assessment-sso-shared-secret-2026
     ticket-ttl-seconds: 60
     default-role-code: ASSESS_USER
     admin-role-code: PLATFORM_ADMIN

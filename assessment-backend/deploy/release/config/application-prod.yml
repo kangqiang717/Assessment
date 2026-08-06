@@ -13,6 +13,12 @@ assessment:
   jwt:
     secret: SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025
     expiration-ms: 86400000
+  portal-sso:
+    enabled: true
+    secret: chengde-portal-assessment-sso-shared-secret-2026
+    ticket-ttl-seconds: 60
+    default-role-code: ASSESS_USER
+    admin-role-code: PLATFORM_ADMIN
   oauth2:
     enabled: true
     client-id: Z5zJgJcdPz
