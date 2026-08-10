@@ -2,7 +2,7 @@
 
 ## 应急地址登录（本地）
 
-- 地址：`http://服务器:18081/assessment/#/admin-login`（本地开发如 `http://127.0.0.1:18081/assessment/#/admin-login`）
+- 地址：`http://服务器:18081/sxev/#/admin-login`（本地开发如 `http://127.0.0.1:18081/sxev/#/admin-login`）
 - 超级管理员：`admin` / `Qaz@123#`
 - 条件：用户须具备 `SYSTEM_ADMIN` 角色；后端 `local-login-enabled: true`
 

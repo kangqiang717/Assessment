@@ -1,7 +1,7 @@
 # 公共配置（dev / prod 共用）；环境差异见 application-dev.yml / application-prod.yml
 server:
   servlet:
-    context-path: /assessment
+    context-path: /sxev
 
 spring:
   application:

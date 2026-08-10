@@ -62,7 +62,7 @@ onMounted(async () => {
 })
 
 function handleSsoLogin() {
-  redirectToSsoLogin(window.location.origin + '/assessment/index')
+  redirectToSsoLogin(window.location.origin + '/sxev/index')
 }
 
 async function handleLogin() {

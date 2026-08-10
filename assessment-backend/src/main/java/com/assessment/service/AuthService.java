@@ -19,7 +19,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 public class AuthService {
@@ -43,19 +42,9 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
-        if (oauth2Properties.isEnabled()) {
-            if (!oauth2Properties.isLocalLoginEnabled()) {
-                throw new BusinessException(403, "请使用统一身份认证登录");
-            }
-            SysUser existing = sysUserMapper.selectOne(new LambdaQueryWrapper<SysUser>()
-                    .eq(SysUser::getUsername, request.getUsername()));
-            if (existing != null) {
-                List<String> roles = sysUserMapper.selectRoleCodesByUserId(existing.getId());
-                boolean isAdmin = roles != null && roles.contains("SYSTEM_ADMIN");
-                if (!isAdmin) {
-                    throw new BusinessException(403, "请使用统一身份认证登录");
-                }
-            }
+        // OAuth2 开启时：未允许本地登录则禁止账号密码；允许时任意本地账号均可登录（与统一认证并存）
+        if (oauth2Properties.isEnabled() && !oauth2Properties.isLocalLoginEnabled()) {
+            throw new BusinessException(403, "请使用统一身份认证登录");
         }
 
         Authentication authentication = authenticationManager.authenticate(

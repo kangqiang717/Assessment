@@ -80,7 +80,7 @@ public class PortalSsoController {
         }
         String index = oauth2Properties.getFrontendIndexUrl();
         if (!StringUtils.hasText(index)) {
-            index = "http://127.0.0.1:18081/assessment/index";
+            index = "http://127.0.0.1:18081/sxev/index";
         }
         if (!index.contains("#")) {
             return index.endsWith("/") ? index + "#/dashboard" : index + "#/dashboard";
@@ -102,7 +102,7 @@ public class PortalSsoController {
     private RedirectView errorRedirect(String message) throws UnsupportedEncodingException {
         String login = oauth2Properties.getFrontendLoginUrl();
         if (!StringUtils.hasText(login)) {
-            login = "http://127.0.0.1:18081/assessment/login";
+            login = "http://127.0.0.1:18081/sxev/login";
         }
         String sep = login.contains("?") ? "&" : "?";
         return new RedirectView(login + sep + "ssoError=" + urlEncode(message == null ? "SSO失败" : message));

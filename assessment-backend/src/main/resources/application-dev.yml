@@ -28,9 +28,9 @@ assessment:
     access-token-uri: http://172.16.16.110:8230/zwmh/oauth2/token?client_id={1}&client_secret={2}&grant_type=authorization_code&code={3}&redirect_uri={4}
     logout-uri: http://172.16.16.110:8230/zwmh/oauth2/logout?client_id={0}&goto={1}
     user-info-uri: http://172.16.16.110:8230/zwmh/oauth2/users/getInfo?access_token={0}&isEncrypted={1}
-    callback-url: http://127.0.0.1:18081/assessment/login
-    frontend-index-url: http://127.0.0.1:18081/assessment/index
-    frontend-login-url: http://127.0.0.1:18081/assessment/login
+    callback-url: http://127.0.0.1:18081/sxev/login
+    frontend-index-url: http://127.0.0.1:18081/sxev/index
+    frontend-login-url: http://127.0.0.1:18081/sxev/login
 
 logging:
   level:

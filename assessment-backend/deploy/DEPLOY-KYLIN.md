@@ -11,17 +11,17 @@
 ```mermaid
 flowchart TB
     User[浏览器] -->|:18081| Nginx[Nginx]
-    Nginx -->|"/assessment/ 静态"| Dist["/opt/assessment-frontend/dist"]
-    Nginx -->|"/assessment/api 反代"| API["Spring Boot :8193/assessment"]
-    Nginx -->|"/assessment/login logout"| API
+    Nginx -->|"/sxev/ 静态"| Dist["/opt/assessment-frontend/dist"]
+    Nginx -->|"/sxev/api 反代"| API["Spring Boot :8193/sxev"]
+    Nginx -->|"/sxev/login logout"| API
     API --> IdP["统一身份认证 10.10.10.59:8230"]
     API --> DB[(MySQL 8.x)]
 ```
 
 | 组件 | 部署位置 | 默认端口 | 说明 |
 |------|----------|----------|------|
-| 前端 | `/opt/assessment-frontend/dist/` | **18081**（经 Nginx） | Vue 构建产物，`base=/assessment/`，Hash 路由 |
-| 后端 | `/opt/assessment/*.jar` | **8193** | `context-path=/assessment`，仅本机访问 |
+| 前端 | `/opt/assessment-frontend/dist/` | **18081**（经 Nginx） | Vue 构建产物，`base=/sxev/`，Hash 路由 |
+| 后端 | `/opt/assessment/*.jar` | **8193** | `context-path=/sxev`，仅本机访问 |
 | 统一身份认证 | 内网 IdP | **8230** | 应用服务器须能访问 `10.10.10.59:8230` |
 | 数据库 | 本机或远程 | **3306 / 13306** 等 | 以 `application-prod.yml` 为准 |
 
@@ -29,11 +29,11 @@ flowchart TB
 
 | 用途 | 地址 |
 |------|------|
-| 应用首页 | `http://10.216.131.100:18081/assessment/index` |
-| OAuth 登录入口 | `http://10.216.131.100:18081/assessment/login` |
-| 单点登出 | `http://10.216.131.100:18081/assessment/logout` |
-| API 健康检查 | `http://10.216.131.100:18081/assessment/api/health` |
-| 管理员应急登录 | `http://10.216.131.100:18081/assessment/#/admin-login` |
+| 应用首页 | `http://10.10.10.11:18081/sxev/index` |
+| OAuth 登录入口 | `http://10.10.10.11:18081/sxev/login` |
+| 单点登出 | `http://10.10.10.11:18081/sxev/logout` |
+| API 健康检查 | `http://10.10.10.11:18081/sxev/api/health` |
+| 管理员应急登录 | `http://10.10.10.11:18081/sxev/#/admin-login` |
 
 用户经 Nginx 访问 **18081**，不再使用 `:8193` 直连后端。
 
@@ -48,7 +48,7 @@ flowchart TB
 | 类别 | 软件 | 是否必需 | 用途 |
 |------|------|----------|------|
 | 运行时 | **JDK 8**（OpenJDK 1.8） | **必需** | 运行 `assessment-backend-*.jar` |
-| Web | **Nginx** | **必需** | 托管前端；反代 `/assessment/api`、`/assessment/login`、`/assessment/logout` |
+| Web | **Nginx** | **必需** | 托管前端；反代 `/sxev/api`、`/sxev/login`、`/sxev/logout` |
 | 数据库 | **MySQL 8.x 客户端** | **必需** | 执行初始化 SQL（库在远程时仅需客户端） |
 | 数据库 | **MySQL 8.x 服务端** | 视情况 | 仅当数据库部署在本机时需要 |
 | 系统 | **firewalld** | 推荐 | 放行 18081 等端口 |
@@ -178,7 +178,7 @@ npm install
 npm run build
 ```
 
-产物目录：`assessment-frontend\dist\`（`vite.config.js` 已设置 `base: '/assessment/'`）。
+产物目录：`assessment-frontend\dist\`（`vite.config.js` 已设置 `base: '/sxev/'`）。
 
 ---
 
@@ -245,13 +245,13 @@ sudo vi /opt/assessment/config/application-prod.yml
 | 配置项 | 说明 | 示例 |
 |--------|------|------|
 | `server.port` | 后端监听端口 | `8193` |
-| `server.servlet.context-path` | 应用上下文 | `/assessment` |
+| `server.servlet.context-path` | 应用上下文 | `/sxev` |
 | `spring.datasource.*` | 数据库连接 | 按现网填写 |
 | `assessment.oauth2.enabled` | 启用统一身份认证 | `true` |
 | `assessment.oauth2.client-id` | 认证中心客户端 ID | `Z5zJgJcdPz` |
 | `assessment.oauth2.client-secret` | 客户端密钥 | 按认证中心分配填写 |
-| `assessment.oauth2.callback-url` | OAuth 回调（与认证中心注册一致） | `http://10.216.131.100:18081/assessment/login` |
-| `assessment.oauth2.frontend-index-url` | 登录成功后跳转 | `http://10.216.131.100:18081/assessment/index` |
+| `assessment.oauth2.callback-url` | OAuth 回调（与认证中心注册一致） | `http://10.10.10.11:18081/sxev/login` |
+| `assessment.oauth2.frontend-index-url` | 登录成功后跳转 | `http://10.10.10.11:18081/sxev/index` |
 | `assessment.oauth2.*-uri` | IdP 端点 | `http://10.10.10.59:8230/zwmh/oauth2/...` |
 | `assessment.oauth2.local-login-enabled` | 管理员应急本地登录 | `true`（关闭设为 `false`） |
 | `assessment.upload-dir` | 附件目录 | `/opt/assessment/uploads` |
@@ -285,10 +285,10 @@ sudo systemctl reload nginx
 
 确认配置包含（完整示例见 [nginx-assessment.conf](nginx-assessment.conf)）：
 
-- `location = /assessment/login` → `http://127.0.0.1:8193/assessment/login`
-- `location = /assessment/logout` → `http://127.0.0.1:8193/assessment/logout`
-- `location /assessment/api/` → `http://127.0.0.1:8193/assessment/api/`
-- `location /assessment/` → 前端 `dist`（`alias /opt/assessment-frontend/dist/`）
+- `location = /sxev/login` → `http://127.0.0.1:8193/sxev/login`
+- `location = /sxev/logout` → `http://127.0.0.1:8193/sxev/logout`
+- `location /sxev/api/` → `http://127.0.0.1:8193/sxev/api/`
+- `location /sxev/` → 前端 `dist`（`alias /opt/assessment-frontend/dist/`）
 
 ### 步骤 6：配置 systemd 开机自启（推荐）
 
@@ -306,10 +306,10 @@ sudo systemctl status assessment
 
 ```bash
 # 后端健康检查（直连）
-curl -s http://127.0.0.1:8193/assessment/api/health
+curl -s http://127.0.0.1:8193/sxev/api/health
 
 # 经 Nginx
-curl -s http://127.0.0.1:18081/assessment/api/health
+curl -s http://127.0.0.1:18081/sxev/api/health
 
 # 应用服务器到 IdP 网络（须通）
 curl -I http://10.10.10.59:8230/zwmh/oauth2/login
@@ -319,9 +319,9 @@ curl -I http://10.10.10.59:8230/zwmh/oauth2/login
 
 | 地址 | 预期 |
 |------|------|
-| `http://服务器IP:18081/assessment/index` | 未登录时跳转 IdP 或 `/assessment/login` |
-| `http://服务器IP:18081/assessment/api/health` | JSON，`status: UP`，`dbConnected: true` |
-| IdP 登录成功后 | 回到 `/assessment/index` 并进入系统首页 |
+| `http://服务器IP:18081/sxev/index` | 未登录时跳转 IdP 或 `/sxev/login` |
+| `http://服务器IP:18081/sxev/api/health` | JSON，`status: UP`，`dbConnected: true` |
+| IdP 登录成功后 | 回到 `/sxev/index` 并进入系统首页 |
 
 ### 步骤 8：查看日志
 
@@ -351,7 +351,7 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ```bash
 sudo systemctl restart assessment
-curl -s http://127.0.0.1:8193/assessment/api/health
+curl -s http://127.0.0.1:8193/sxev/api/health
 ```
 
 ---
@@ -360,9 +360,9 @@ curl -s http://127.0.0.1:8193/assessment/api/health
 
 | 现象 | 可能原因 | 处理 |
 |------|----------|------|
-| 打不开 `/assessment/index` | 防火墙、Nginx 未启动 | 检查 18081、`nginx -t` |
+| 打不开 `/sxev/index` | 防火墙、Nginx 未启动 | 检查 18081、`nginx -t` |
 | 页面空白 | `dist` 未上传或 Nginx `alias` 错误 | 确认 `/opt/assessment-frontend/dist/index.html` |
-| API 404 | 反代路径未含 `/assessment` | 核对 Nginx 与 `context-path` |
+| API 404 | 反代路径未含 `/sxev` | 核对 Nginx 与 `context-path` |
 | SSO 登录后报错 | IdP 不可达、密钥错误、redirect_uri 不一致 | 见 [OAUTH2-INTEGRATION.md](OAUTH2-INTEGRATION.md) |
 | `dbConnected: false` | 数据库配置或网络 | 核对 `application-prod.yml` |
 | 本地 admin 无法登录 | `local-login-enabled: false` 或非 SYSTEM_ADMIN | 调整 OAuth2 配置或角色 |
@@ -375,8 +375,8 @@ curl -s http://127.0.0.1:8193/assessment/api/health
 - [ ] MySQL 客户端可连接目标库
 - [ ] JAR、`application-prod.yml`、`dist` 已上传
 - [ ] 已执行初始化 SQL + `oauth2_migration.sql`
-- [ ] `application-prod.yml` 含 `context-path: /assessment` 与 OAuth2 配置
-- [ ] Nginx 已配置 `/assessment/` 路由且 `nginx -t` 通过
+- [ ] `application-prod.yml` 含 `context-path: /sxev` 与 OAuth2 配置
+- [ ] Nginx 已配置 `/sxev/` 路由且 `nginx -t` 通过
 - [ ] 服务器可访问 `10.10.10.59:8230`
 - [ ] `assessment` 服务 `active (running)`
 - [ ] 防火墙已放行 18081
@@ -389,15 +389,15 @@ curl -s http://127.0.0.1:8193/assessment/api/health
 ```text
 Windows 开发机
   ├─ mvn package / package.bat  → 后端 release 包
-  └─ npm run build              → dist（base=/assessment/）
+  └─ npm run build              → dist（base=/sxev/）
            ↓ scp
 麒麟服务器
   ├─ yum 安装 JDK 8、Nginx
   ├─ 配置 application-prod.yml（含 OAuth2）
   ├─ 执行 初始化脚本.sql + oauth2_migration.sql
-  ├─ Nginx：/assessment/ 静态 + /assessment/api + /assessment/login|logout
-  ├─ systemctl start assessment（:8193，context-path=/assessment）
-  └─ 用户访问 http://服务器IP:18081/assessment/index
+  ├─ Nginx：/sxev/ 静态 + /sxev/api + /sxev/login|logout
+  ├─ systemctl start assessment（:8193，context-path=/sxev）
+  └─ 用户访问 http://服务器IP:18081/sxev/index
 ```
 
 ---

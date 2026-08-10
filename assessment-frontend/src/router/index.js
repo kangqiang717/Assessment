@@ -1,7 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { fillRoutes, auditRoutes, resultOverviewRoutes } from './assessRoutes'
 import { useUserStore } from '@/stores/user'
-import { isOAuth2Enabled, redirectToSsoLogin } from '@/utils/oauth'
 
 const routes = [
   {
@@ -38,7 +37,7 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHashHistory('/assessment/'),
+  history: createWebHashHistory('/sxev/'),
   routes
 })
 
@@ -53,11 +52,7 @@ router.beforeEach((to, from, next) => {
     return
   }
   if (!userStore.isLoggedIn) {
-    // 未登录访问业务页：OAuth2 开启时走 SSO；应急入口 #/admin-login 保持可访问
-    if (isOAuth2Enabled()) {
-      redirectToSsoLogin(window.location.origin + '/assessment/index')
-      return
-    }
+    // 未登录统一进登录页：可选手动点「统一身份认证」或账号密码登录
     next({ path: '/admin-login', query: { redirect: to.fullPath } })
   } else {
     next()

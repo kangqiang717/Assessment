@@ -81,16 +81,16 @@ npm install
 npm run dev
 ```
 
-开发服务器：http://127.0.0.1:18081/assessment/
+开发服务器：http://127.0.0.1:18081/sxev/index
 
 ## 验证
 
 | 服务 | 地址 |
 |------|------|
-| 管理端（开发） | http://127.0.0.1:18081/assessment/index |
-| 应急登录 | http://127.0.0.1:18081/assessment/#/admin-login |
-| 后端健康检查 | http://localhost:8080/assessment/api/health |
-| Swagger | http://localhost:8080/assessment/swagger-ui.html |
+| 管理端（开发） | http://127.0.0.1:18081/sxev/index |
+| 应急登录 | http://127.0.0.1:18081/sxev/#/admin-login |
+| 后端健康检查 | http://localhost:8080/sxev/api/health |
+| Swagger | http://localhost:8080/sxev/swagger-ui.html |
 
 默认账号 **admin / Qaz@123#**（`local-login-enabled: true` 时可用应急登录）。
 
@@ -98,8 +98,8 @@ npm run dev
 
 生产配置已写死与门户一致的密钥，**服务器无需再配环境变量**。部署后：
 
-1. 打包上传 `env/prod/`（含 `config/application-prod.yml`）与 Nginx（须含 `/assessment/sso/` 反代）
-2. 门户节点地址填：`http://10.216.131.100:18081/assessment/`，SSO 模式选「门户票据」
-3. 门户会跳到 `/assessment/sso/portal?ticket=...` 完成单点登录
+1. 打包上传 `env/prod/`（含 `config/application-prod.yml`）与 Nginx（须含 `/sxev/sso/` 反代）
+2. 门户节点地址填：`http://10.10.10.11:18081/sxev/index`，SSO 模式选「门户票据」
+3. 门户会跳到 `/sxev/sso/portal?ticket=...` 完成单点登录
 
 密钥：`chengde-portal-assessment-sso-shared-secret-2026`（须与门户 `app.portal-sso.secret` 相同）

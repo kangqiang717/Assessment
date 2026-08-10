@@ -1,6 +1,5 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
-import { isOAuth2Enabled, redirectToSsoLogin } from '@/utils/oauth'
 
 const request = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
@@ -10,15 +9,10 @@ const request = axios.create({
 function clearAuthAndRedirectToLogin() {
   localStorage.removeItem('token')
   localStorage.removeItem('user')
-  // 应急登录页本身不要再跳 SSO，避免死循环
   if (window.location.hash.includes('admin-login')) {
     return
   }
-  if (isOAuth2Enabled()) {
-    redirectToSsoLogin()
-  } else {
-    window.location.hash = '#/admin-login'
-  }
+  window.location.hash = '#/admin-login'
 }
 
 request.interceptors.request.use(config => {
@@ -34,7 +28,7 @@ request.interceptors.response.use(
   res => {
     const body = res.data
     if (body && body.code !== undefined && body.code !== 200) {
-      // 仅未认证跳转登录；403 权限不足只提示，不踢出到 SSO
+      // 仅未认证跳转登录；403 权限不足只提示，不踢出
       if (body.code === 401) {
         clearAuthAndRedirectToLogin()
       }

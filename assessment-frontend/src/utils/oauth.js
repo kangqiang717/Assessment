@@ -2,9 +2,9 @@
  * OAuth2 SSO helpers for unified identity authentication.
  */
 
-export const SSO_LOGIN_PATH = '/assessment/login'
-export const SSO_LOGOUT_PATH = '/assessment/logout'
-export const APP_INDEX_PATH = '/assessment/index'
+export const SSO_LOGIN_PATH = '/sxev/login'
+export const SSO_LOGOUT_PATH = '/sxev/logout'
+export const APP_INDEX_PATH = '/sxev/index'
 
 export function isOAuth2Enabled() {
   return import.meta.env.VITE_OAUTH2_ENABLED === 'true'
@@ -20,7 +20,7 @@ export function redirectToSsoLogout() {
 }
 
 /**
- * Parse token from URL query after OAuth callback redirect to /assessment/index?token=...
+ * Parse token from URL query after OAuth callback redirect to /sxev/index?token=...
  * @returns {object|null} login payload or null
  */
 export function consumeOAuthTokenFromUrl() {

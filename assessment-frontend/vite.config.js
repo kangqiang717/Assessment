@@ -7,8 +7,21 @@ export default defineConfig(({ mode }) => {
   const apiTarget = env.VITE_API_PROXY_TARGET || 'http://localhost:8080'
 
   return {
-    plugins: [vue()],
-    base: '/assessment/',
+    plugins: [
+      vue(),
+      {
+        name: 'sxev-index-rewrite',
+        configureServer(server) {
+          server.middlewares.use((req, _res, next) => {
+            if (req.url === '/sxev/index' || req.url?.startsWith('/sxev/index?')) {
+              req.url = req.url.replace('/sxev/index', '/sxev/index.html')
+            }
+            next()
+          })
+        }
+      }
+    ],
+    base: '/sxev/',
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src')
@@ -18,10 +31,10 @@ export default defineConfig(({ mode }) => {
       host: '127.0.0.1',
       port: 18081,
       proxy: {
-        '/assessment/login': { target: apiTarget, changeOrigin: true },
-        '/assessment/logout': { target: apiTarget, changeOrigin: true },
-        '/assessment/sso': { target: apiTarget, changeOrigin: true },
-        '/assessment/api': { target: apiTarget, changeOrigin: true }
+        '/sxev/login': { target: apiTarget, changeOrigin: true },
+        '/sxev/logout': { target: apiTarget, changeOrigin: true },
+        '/sxev/sso': { target: apiTarget, changeOrigin: true },
+        '/sxev/api': { target: apiTarget, changeOrigin: true }
       }
     },
     build: {
