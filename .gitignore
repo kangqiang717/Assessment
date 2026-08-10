@@ -1,0 +1,25 @@
+# Maven
+assessment-backend/target/
+
+# 本地打包产物（用 package.bat 重新生成）
+assessment-backend/env/prod/jar/
+assessment-backend/env/prod/sql/
+
+# 误放在 backend 根目录的启动脚本（正式脚本在 env/prod/scripts/）
+assessment-backend/assessment.service
+assessment-backend/start.sh
+assessment-backend/stop.sh
+
+# 临时探测/部署脚本
+_tmp_*.py
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 日志与本地上传
+*.log
+assessment-backend/uploads/
