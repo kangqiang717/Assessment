@@ -4,6 +4,8 @@
 > 目标系统：**银河麒麟高级服务器操作系统 V10 SP3**（`Kylin-Server-V10-SP3`，与 CentOS 7 / RHEL 7 系 yum 源相近）。  
 > 当前应用已集成**统一身份认证（OAuth2）**，用户经 IdP 登录；管理员应急本地登录见 [OAUTH2-INTEGRATION.md](OAUTH2-INTEGRATION.md)。
 
+> **升级提醒：** 若上下文路径变更（如 `/assessment` → `/sxev`），**必须同步更新 Nginx**（`location`、`proxy_pass`、静态 `alias`）并 `nginx -t` 后 reload；只换 jar/`dist` 会导致 SSO/API 404。
+
 ---
 
 ## 1. 部署架构
@@ -300,7 +302,8 @@ sudo systemctl start assessment
 sudo systemctl status assessment
 ```
 
-或使用 [start.sh](start.sh) 脚本启动。
+或使用 [start.sh](start.sh) 脚本启动。  
+（升级若改了 `context-path` / 前端 `base`，启动前务必先按步骤 5 更新 Nginx 并 reload，否则 `/sxev/sso`、`/sxev/api` 会 404。）
 
 ### 步骤 7：验证部署
 
