@@ -13,7 +13,11 @@
 
 本地开发：后端 `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"`（:8080），前端 `npm run dev`（:18081，访问 `http://127.0.0.1:18081/sxev/index`）。
 
-**统一门户票据 SSO**：`GET /sxev/sso/portal?ticket=...&redirect=...` 验门户签发的短期票并换本系统 JWT。密钥已在生产配置写死为与门户 `app.portal-sso.secret` 一致的默认值，部署后即可用（门户节点地址：`http://10.10.10.11:18081/sxev/index`，SSO 模式选「门户票据」）。
+**统一门户票据 SSO**：`GET /sxev/sso/portal?ticket=...&redirect=...` 验门户签发的短期票并换本系统 JWT。密钥已在生产配置写死为与门户 `app.portal-sso.secret` 一致的默认值，部署后即可用。
+
+- 内网直连：`http://10.10.10.11:18081/sxev/index`
+- 政务外网（推荐写入门户配置）：`http://10.216.131.100:18081/sxev/index`（NAT → `.11:18081`）
+- SSO 模式选「门户票据」；**不要**配到门户机 `9087`，考核走独立端口 **18081**。
 
 **麒麟生产部署**（需安装软件、部署步骤、Nginx、OAuth2 等）：[Kirin_RUN.md](Kirin_RUN.md)（索引）→ [deploy/DEPLOY-KYLIN.md](assessment-backend/deploy/DEPLOY-KYLIN.md)（完整手册）→ [deploy/OAUTH2-INTEGRATION.md](assessment-backend/deploy/OAUTH2-INTEGRATION.md)（统一身份认证）。
 

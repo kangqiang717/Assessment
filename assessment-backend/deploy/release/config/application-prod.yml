@@ -1,7 +1,9 @@
+# 生产外置配置样例（deploy/release 打包用）
+# 与 env/prod/config/application-prod.yml 对齐：context-path=/sxev，外网入口 10.216.131.100:18081
 server:
   port: 8193
   servlet:
-    context-path: /assessment
+    context-path: /sxev
 
 spring:
   datasource:
@@ -10,6 +12,7 @@ spring:
     password: SJzt@2025
 
 assessment:
+  upload-dir: /opt/assessment/uploads
   jwt:
     secret: SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025SJzt@2025
     expiration-ms: 86400000
@@ -31,10 +34,10 @@ assessment:
     access-token-uri: http://10.10.10.59:8230/zwmh/oauth2/token?client_id={1}&client_secret={2}&grant_type=authorization_code&code={3}&redirect_uri={4}
     logout-uri: http://10.216.131.100:8230/zwmh/oauth2/logout?client_id={0}&goto={1}
     user-info-uri: http://10.10.10.59:8230/zwmh/oauth2/users/getInfo?access_token={0}&isEncrypted={1}
-    callback-url: http://10.216.131.100:18081/assessment/login
-    frontend-index-url: http://10.216.131.100:18081/assessment/
-    frontend-login-url: http://10.216.131.100:18081/assessment/login
-    # 退出后回到统一身份认证登录页（须带 client_id，否则 IdP 常跳到门户空白首页）
+    # 浏览器可达地址用政务外网（NAT → 10.10.10.11:18081）
+    callback-url: http://10.216.131.100:18081/sxev/login
+    frontend-index-url: http://10.216.131.100:18081/sxev/index
+    frontend-login-url: http://10.216.131.100:18081/sxev/login
     logout-goto-url: http://10.216.131.100:8230/zwmh/oauth2/login?client_id=Z5zJgJcdPz
 
 logging:
