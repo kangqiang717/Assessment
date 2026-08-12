@@ -35,10 +35,9 @@ assessment:
     access-token-uri: http://10.10.10.59:8230/zwmh/oauth2/token?client_id={1}&client_secret={2}&grant_type=authorization_code&code={3}&redirect_uri={4}
     logout-uri: http://10.216.131.100:8230/zwmh/oauth2/logout?client_id={0}&goto={1}
     user-info-uri: http://10.10.10.59:8230/zwmh/oauth2/users/getInfo?access_token={0}&isEncrypted={1}
-    # 浏览器可达地址用政务外网（NAT → 10.10.10.11:18081）；勿写仅内网可达的 .11
-    callback-url: http://10.216.131.100:18081/sxev/login
-    frontend-index-url: http://10.216.131.100:18081/sxev/index
-    frontend-login-url: http://10.216.131.100:18081/sxev/login
+    callback-url: http://10.10.10.11:18081/sxev/login
+    frontend-index-url: http://10.10.10.11:18081/sxev/index
+    frontend-login-url: http://10.10.10.11:18081/sxev/login
     logout-goto-url: http://10.216.131.100:8230/zwmh/oauth2/login?client_id=Z5zJgJcdPz
 
 logging:
